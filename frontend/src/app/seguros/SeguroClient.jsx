@@ -21,7 +21,7 @@ export default function SeguroClient({ action = "whatsapp" }) {
         agenda: {
             label: "Agendar asesoría gratuita",
             icon: "icons/calendario.png",
-            url: "https://app.mudanzafacil.com.mx/empresa/login"
+            url: "https://calendar.app.google/HhGHcemX7kDpNH4QA"
         }
     };
 
