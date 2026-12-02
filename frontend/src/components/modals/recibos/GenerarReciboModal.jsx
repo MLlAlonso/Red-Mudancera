@@ -91,9 +91,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
 
     useClickOutside(modalRef, cerrar);
 
-    // ==========================================
-    // CARGAR DATOS
-    // ==========================================
     useEffect(() => {
         let activo = true;
 
@@ -125,9 +122,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
         return () => { activo = false; };
     }, [solicitudId]);
 
-    // ==========================================
-    // GOOGLE PLACES
-    // ==========================================
     useEffect(() => {
         if (!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) {
             return;
@@ -181,15 +175,9 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
         return () => listener.remove();
     }, [googleListo]);
 
-    // ==========================================
-    // FIRMA
-    // ==========================================
     const firmaPredeterminada = datos?.firma?.imagen || null;
     const firmaFinal = usarFirmaGuardada ? null : firmaEmpresa;
 
-    // ==========================================
-    // GENERAR
-    // ==========================================
     const finalizar = async (event) => {
         event.preventDefault();
         setError("");
@@ -315,22 +303,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                             <Campo label="Fecha del recibo" required  >
                                 <input type="date" value={form.fecha_recibo} onChange={(e) => cambiar("fecha_recibo", e.target.value)} required />
                             </Campo>
-
-                           {/*  <Campo label="Ciudad" required  >
-                                <input
-                                    ref={ciudadRef}
-                                    value={form.ciudad}
-                                    onChange={(e) => cambiar("ciudad", e.target.value)}
-                                    placeholder="Busca una ciudad"
-                                    required
-                                />
-
-                                {errores.ciudad && (
-                                    <small>
-                                        {errores.ciudad[0]}
-                                    </small>
-                                )}
-                            </Campo> */}
 
                             <Campo label="Nombre del cliente" required >
                                 <input value={form.nombre_cliente} onChange={(e) => cambiar("nombre_cliente", e.target.value)} required />

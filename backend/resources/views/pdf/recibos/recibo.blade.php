@@ -48,9 +48,7 @@
         }
 
         .header {
-            background:
-                {{ $colorPrimary }}
-            ;
+            background: {{ $colorPrimary }}  ;
             color: #fff;
             padding: 10px;
         }

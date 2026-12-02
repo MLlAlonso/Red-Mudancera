@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Modules\SolicitudMudanza\Services;
+
+use App\Modules\Empresa\Models\Empresa;
+use App\Modules\Empresa\Services\EmpresaConfiguracionDocumentosService;
+use App\Modules\SolicitudMudanza\Models\SolicitudMudanza;
+
+class CotizacionService
+{
+    public function __construct(
+        private EmpresaConfiguracionDocumentosService $documentosService,
+        private ReciboColorService $colorService,
+        private CotizacionPdfService $pdfService
+    ) {}
+
+    public function obtenerDatos(Empresa $empresa, int $solicitudId): array
+    {
+        $solicitud = $this->obtenerSolicitud($empresa, $solicitudId);
+        $configuracion = $this->documentosService->obtener($empresa);
+
+        return [
+            'solicitud' => [
+                'id' => $solicitud->id,
+                'nombre' => $solicitud->nombre,
+                'telefono' => $solicitud->telefono,
+                'email' => $solicitud->email,
+                'origen' => $solicitud->origen,
+                'destino' => $solicitud->destino,
+                'tipo_vivienda_origen' => $solicitud->tipo_vivienda,
+                'tipo_vivienda_destino' => $solicitud->vivienda_destino,
+                'pisos_origen' => $solicitud->origen_pisos,
+                'elevador_origen' => $solicitud->origen_elevador,
+                'acarreo_origen' => $solicitud->origen_acarreo,
+                'pisos_destino' => $solicitud->destino_pisos,
+                'elevador_destino' => $solicitud->destino_elevador,
+                'acarreo_destino' => $solicitud->destino_acarreo,
+                'tipo_servicio' => $solicitud->tipo_servicio,
+                'distancia' => $solicitud->distancia_km,
+                'tipo_mudanza' => $solicitud->tipo_mudanza,
+                'inventario' => $solicitud->inventario,
+            ],
+
+            'empresa' => [
+                'nombre' => $configuracion['nombre_comercial'],
+                'nombre_comercial' => $configuracion['nombre_comercial'],
+                'nombre_legal' => $empresa->empresa,
+                'logo' => $empresa->logo_url,
+                'representante' => $empresa->representante,
+                'telefono' => $empresa->tel,
+                'email' => $empresa->email,
+                'rfc' => $empresa->rfc,
+                'base' => $empresa->base,
+            ],
+
+            'configuracion' => [
+                'seguro_porcentaje' => $configuracion['seguro_porcentaje'],
+                'politica_seguro' => $configuracion['clausulas']['politica_seguro'],
+                'incluye_servicio' => $configuracion['clausulas']['incluye_servicio'],
+                'condiciones_pago_cancelacion' => $configuracion['clausulas']['condiciones_pago_cancelacion'],
+                'pie_pagina' => $configuracion['pie_pagina'],
+            ],
+
+            'colores' => $this->colorService->obtener($empresa),
+        ];
+    }
+
+    public function generar(Empresa $empresa, int $solicitudId, array $data): array
+    {
+        $solicitud = $this->obtenerSolicitud($empresa, $solicitudId);
+        $configuracion = $this->documentosService->obtener($empresa);
+        $precioMudanza = round((float) $data['precio_mudanza'], 2);
+
+        $maniobras = collect($data['maniobras'] ?? [])
+            ->map(function ($maniobra) {
+                return [
+                    'descripcion' => trim($maniobra['descripcion']),
+                    'precio' => round((float) $maniobra['precio'], 2),
+                ];
+            })
+            ->values()
+            ->all();
+
+        $totalManiobras = round(collect($maniobras)->sum('precio'), 2);
+        $tipoSeguro = $data['seguro_tipo'];
+        $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) ($data['seguro_porcentaje'] ?? $configuracion['seguro_porcentaje']) : 0;
+        $importeSeguroCalculado = round($precioMudanza * ($porcentajeSeguro / 100), 2);
+        $seguroCobrado = $tipoSeguro === 'cobrar' ? $importeSeguroCalculado : 0;
+        $subtotal = round($precioMudanza + $seguroCobrado + $totalManiobras, 2);
+        $aplicarIva = (bool) $data['aplicar_iva'];
+        $porcentajeIva = 16;
+        $importeIva = $aplicarIva  ? round($subtotal * ($porcentajeIva / 100), 2) : 0;
+        $total = round($subtotal + $importeIva, 2);
+
+        $cotizacion = [
+            'fecha' => now()->format('d/m/Y'),
+
+            'cliente' => [
+                'nombre' => $data['nombre_cliente'],
+                'telefono' => $data['telefono'],
+                'correo' => $data['correo'] ?? null,
+            ],
+
+            'servicio' => [
+                'origen' => $data['origen'],
+                'destino' => $data['destino'],
+                'tipo_vivienda_origen' => $data['tipo_vivienda_origen'] ?? null,
+                'tipo_vivienda_destino' => $data['tipo_vivienda_destino'] ?? null,
+                'pisos_origen' => $data['pisos_origen'] ?? null,
+                'elevador_origen' => $data['elevador_origen'] ?? null,
+                'acarreo_origen' => $data['acarreo_origen'] ?? null,
+                'pisos_destino' => $data['pisos_destino'] ?? null,
+                'elevador_destino' => $data['elevador_destino'] ?? null,
+                'acarreo_destino' => $data['acarreo_destino'] ?? null,
+                'tipo_servicio' => $data['tipo_servicio'] ?? null,
+                'distancia' => $data['distancia'] ?? null,
+                'tipo_mudanza' => $data['tipo_mudanza'],
+                'inventario' => $data['inventario'] ?? null,
+            ],
+
+            'precios' => [
+                'precio_mudanza' => $precioMudanza,
+                'seguro_tipo' => $tipoSeguro,
+                'seguro_porcentaje' => $porcentajeSeguro,
+                'seguro_calculado' => $importeSeguroCalculado,
+                'seguro_cobrado' => $seguroCobrado,
+                'maniobras' => $maniobras,
+                'total_maniobras' => $totalManiobras,
+                'subtotal' => $subtotal,
+                'aplicar_iva' => $aplicarIva,
+                'porcentaje_iva' => $porcentajeIva,
+                'importe_iva' => $importeIva,
+                'total' => $total,
+            ],
+
+            'nota' => [
+                'titulo' => $data['nota_titulo'] ?? null,
+                'texto' => $data['nota_texto'] ?? null,
+            ],
+
+            'clausulas' => [
+                'politica_seguro' => $data['politica_seguro'] ?? $configuracion['clausulas']['politica_seguro'],
+                'incluye_servicio' => $data['incluye_servicio'] ?? $configuracion['clausulas']['incluye_servicio'],
+                'condiciones_pago_cancelacion' => $data['condiciones_pago_cancelacion'] ?? $configuracion['clausulas']['condiciones_pago_cancelacion'],
+            ],
+        ];
+
+        $datosEmpresa = [
+            'nombre' => $configuracion['nombre_comercial'],
+            'nombre_comercial' => $configuracion['nombre_comercial'],
+            'nombre_legal' => $empresa->empresa,
+            'logo' => $empresa->logo_url,
+            'representante' => $empresa->representante,
+            'telefono' => $empresa->tel,
+            'email' => $empresa->email,
+            'rfc' => $empresa->rfc,
+            'base' => $empresa->base,
+            'pie_pagina' => $configuracion['pie_pagina'],
+        ];
+
+        $colores = $this->colorService->obtener($empresa);
+        $pdf = $this->pdfService->generar($cotizacion, $datosEmpresa, $colores);
+
+        if (($data['inventario_actualizacion'] ?? 'mantener') === 'actualizar') {
+            $nuevoInventario = $data['inventario'] ?? null;
+
+            if ($solicitud->inventario !== $nuevoInventario) {
+                $solicitud->inventario = $nuevoInventario;
+                $solicitud->save();
+            }
+        }
+
+        $nombreArchivo = $this->generarNombreArchivo(
+            $datosEmpresa['nombre_comercial'],
+            $cotizacion['cliente']['nombre'],
+            $cotizacion['servicio']['origen'],
+            $cotizacion['servicio']['destino']
+        );
+
+        return ['contenido' => $pdf, 'nombre_archivo' => $nombreArchivo,];
+    }
+
+    /**
+     * La empresa debe haber comprado el contacto.
+     */
+    private function obtenerSolicitud(Empresa $empresa, int $solicitudId): SolicitudMudanza
+    {
+        return SolicitudMudanza::whereHas('compras', function ($query) use ($empresa) {
+            $query->where('empresa_id', $empresa->id);
+        })->findOrFail($solicitudId);
+    }
+
+    private function generarNombreArchivo(string $empresa, string $cliente, string $origen, string $destino): string
+    {
+        $base = \Illuminate\Support\Str::slug($empresa . '-' . $origen . '-' . $destino);
+
+        if (!$base) {
+            $base = \Illuminate\Support\Str::slug($empresa . '-' . $cliente);
+        }
+
+        return 'cotizacion-' . $base . '.pdf';
+    }
+}

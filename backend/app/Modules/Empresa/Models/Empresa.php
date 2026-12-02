@@ -48,8 +48,6 @@ class Empresa extends Authenticatable
         'trialEndsAt',
         'firma_recibo_path',
         'recibo_colores',
-        'firma_recibo_path',
-        'recibo_colores',
         'configuracion_documentos',
     ];
 

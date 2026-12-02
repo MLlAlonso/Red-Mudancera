@@ -1,0 +1,140 @@
+"use client";
+
+function Campo({ label, children, opcional = false }) {
+    return (
+        <div className="cotizacion-modal__field">
+            <label>
+                {label}
+                {opcional && (
+                    <span className="cotizacion-modal__optional">
+                        Opcional
+                    </span>
+                )}
+            </label>
+            {children}
+        </div>
+    );
+}
+
+export default function PasoDatosCliente({ form, cambiar }) {
+    return (
+        <section className="cotizacion-modal__section">
+            <div className="cotizacion-modal__section-heading">
+                <span>01</span>
+                <div>
+                    <h3>Datos del cliente</h3>
+                    <p>Información del contacto y características del servicio.</p>
+                </div>
+            </div>
+
+            <div className="cotizacion-modal__grid">
+                <Campo label="Nombre del cliente">
+                    <input value={form.nombre_cliente} onChange={(e) => cambiar("nombre_cliente", e.target.value)} required />
+                </Campo>
+
+                <Campo label="Teléfono">
+                    <input value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} required />
+                </Campo>
+
+                <Campo label="Correo" opcional>
+                    <input type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} />
+                </Campo>
+
+                <Campo label="Origen">
+                    <input value={form.origen} onChange={(e) => cambiar("origen", e.target.value)} required />
+                </Campo>
+
+                <Campo label="Destino">
+                    <input value={form.destino} onChange={(e) => cambiar("destino", e.target.value)} required />
+                </Campo>
+            </div>
+
+            <div className="cotizacion-modal__subheading">
+                Detalles del origen
+            </div>
+
+            <div className="cotizacion-modal__grid cotizacion-modal__grid--three">
+                <Campo label="Tipo de vivienda" opcional>
+                    <input value={form.tipo_vivienda_origen} onChange={(e) => cambiar("tipo_vivienda_origen", e.target.value)} />
+                </Campo>
+
+                <Campo label="Pisos" opcional>
+                    <input value={form.pisos_origen} onChange={(e) => cambiar("pisos_origen", e.target.value)} />
+                </Campo>
+
+                <Campo label="Elevador" opcional>
+                    <input value={form.elevador_origen} onChange={(e) => cambiar("elevador_origen", e.target.value)} />
+                </Campo>
+
+                <Campo label="Acarreo" opcional>
+                    <input value={form.acarreo_origen} onChange={(e) => cambiar("acarreo_origen", e.target.value)} />
+                </Campo>
+            </div>
+
+            <div className="cotizacion-modal__subheading">
+                Detalles del destino
+            </div>
+
+            <div className="cotizacion-modal__grid cotizacion-modal__grid--three">
+                <Campo label="Tipo de vivienda" opcional>
+                    <input value={form.tipo_vivienda_destino} onChange={(e) => cambiar("tipo_vivienda_destino", e.target.value)} />
+                </Campo>
+
+                <Campo label="Pisos" opcional>
+                    <input value={form.pisos_destino} onChange={(e) => cambiar("pisos_destino", e.target.value)} />
+                </Campo>
+
+                <Campo label="Elevador" opcional>
+                    <input value={form.elevador_destino} onChange={(e) => cambiar("elevador_destino", e.target.value)} />
+                </Campo>
+
+                <Campo label="Acarreo" opcional>
+                    <input value={form.acarreo_destino} onChange={(e) => cambiar("acarreo_destino", e.target.value)} />
+                </Campo>
+            </div>
+
+            <div className="cotizacion-modal__grid">
+                <Campo label="Tipo de servicio" opcional>
+                    <input value={form.tipo_servicio} onChange={(e) => cambiar("tipo_servicio", e.target.value)} />
+                </Campo>
+
+                <Campo label="Distancia (km)" opcional>
+                    <input type="number" min="0" step="0.01" value={form.distancia} onChange={(e) => cambiar("distancia", e.target.value)} />
+                </Campo>
+            </div>
+
+            <Campo label="Tipo de mudanza">
+                <div className="cotizacion-modal__segmented">
+                    <button type="button" className={form.tipo_mudanza === "compartida" ? "is-active" : ""} onClick={() => cambiar("tipo_mudanza", "compartida")} >
+                        Compartida
+                    </button>
+
+                    <button type="button" className={form.tipo_mudanza === "exclusiva" ? "is-active" : ""} onClick={() => cambiar("tipo_mudanza", "exclusiva")} >
+                        Exclusiva
+                    </button>
+                </div>
+            </Campo>
+
+            <Campo label="Inventario" opcional>
+                <textarea rows={6} value={form.inventario} onChange={(e) => cambiar("inventario", e.target.value)} 
+                placeholder="Describe los muebles, cajas y artículos que se van a trasladar..." />
+            </Campo>
+
+            <Campo label="Inventario del contacto">
+                <select value={form.inventario_actualizacion} onChange={(e) => cambiar("inventario_actualizacion", e.target.value)} >
+                    <option value="mantener">
+                        Mantener inventario actual
+                    </option>
+
+                    <option value="actualizar">
+                        Actualizar inventario del contacto
+                    </option>
+                </select>
+            </Campo>
+
+            <p className="cotizacion-modal__helper">
+                Si actualizas el inventario, el nuevo contenido quedará guardado en el contacto y aparecerá en sus próximas cotizaciones.
+            </p>
+        </section>
+    );
+}

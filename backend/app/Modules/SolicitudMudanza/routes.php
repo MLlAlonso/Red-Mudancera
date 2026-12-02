@@ -6,6 +6,7 @@ use App\Modules\SolicitudMudanza\Controllers\LeadOperacionController;
 use App\Modules\SolicitudMudanza\Controllers\SolicitudMudanzaController;
 use App\Modules\SolicitudMudanza\Controllers\ReciboController;
 use App\Modules\SolicitudMudanza\Controllers\ReciboColorController;
+use App\Modules\SolicitudMudanza\Controllers\CotizacionController;
 
 Route::prefix('solicitudes-mudanza')->group(function () {
     Route::post('/', [SolicitudMudanzaController::class, 'store']);
@@ -31,9 +32,13 @@ Route::prefix('solicitudes-mudanza')->group(function () {
         Route::get('/{solicitudId}/recibos/datos', [ReciboController::class, 'datos']);
         Route::get('/{solicitudId}/recibos', [ReciboController::class, 'index']);
         Route::post('/{solicitudId}/recibos', [ReciboController::class, 'store']);
+
         Route::get('/recibos/{id}/descargar', [ReciboController::class, 'download']);
         Route::put('/recibos/firma', [ReciboController::class, 'firma']);
         Route::delete('/recibos/firma', [ReciboController::class, 'eliminarFirma']);
+
+        Route::get( '/{solicitudId}/cotizacion/datos', [CotizacionController::class, 'datos']  );
+        Route::post( '/{solicitudId}/cotizacion',  [CotizacionController::class, 'generar'] );
     });
 
     Route::middleware('auth:empresa')->prefix('empresa/recibos')->group(function () {
