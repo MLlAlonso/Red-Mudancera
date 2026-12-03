@@ -297,29 +297,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
 
                 <form onSubmit={finalizar} className="recibo-modal__form" >
                     <section className="recibo-modal__section">
-                        <h3>01. Cliente y servicio</h3>
-
-                        <div className="recibo-modal__grid">
-                            <Campo label="Fecha del recibo" required  >
-                                <input type="date" value={form.fecha_recibo} onChange={(e) => cambiar("fecha_recibo", e.target.value)} required />
-                            </Campo>
-
-                            <Campo label="Nombre del cliente" required >
-                                <input value={form.nombre_cliente} onChange={(e) => cambiar("nombre_cliente", e.target.value)} required />
-                            </Campo>
-
-                            <Campo label="Origen" required >
-                                <input value={form.origen} onChange={(e) => cambiar("origen", e.target.value)} required />
-                            </Campo>
-
-                            <Campo label="Destino" required >
-                                <input value={form.destino} onChange={(e) => cambiar("destino", e.target.value)} required />
-                            </Campo>
-                        </div>
-                    </section>
-
-                    <section className="recibo-modal__section">
-                        <h3>02. Información del pago</h3>
+                        <h3>Información del pago</h3>
 
                         <div className="recibo-modal__grid">
                             <Campo label="Tipo de pago" required>
@@ -376,7 +354,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                     </section>
 
                     <section className="recibo-modal__section">
-                        <h3>03. Notas del recibo</h3>
+                        <h3>Notas del recibo</h3>
 
                         <div className="recibo-modal__notes">
                             {NOTAS.map((nota, index) => (
@@ -389,11 +367,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                     </section>
 
                     <section className="recibo-modal__section">
-                        <h3>04. Firmas y observaciones</h3>
-
-                        <Campo label="Observaciones (opcional)">
-                            <textarea rows={4} value={form.observaciones} onChange={(e) => cambiar("observaciones", e.target.value)} placeholder="Agrega alguna observación..." />
-                        </Campo>
+                        <h3>Firmas y observaciones</h3>
 
                         <div className="recibo-modal__signature">
                             <div className="recibo-modal__signature-heading">
@@ -432,43 +406,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                             )}
 
                         </div>
-
-                        <div className="recibo-modal__signature">
-                            <label className="recibo-modal__signature-toggle">
-                                <input
-                                    type="checkbox"
-                                    checked={firmaClienteActiva}
-                                    onChange={(e) => { setFirmaClienteActiva(e.target.checked); setFirmaCliente(""); }}
-                                />
-
-                                Agregar firma del cliente (opcional)
-                            </label>
-
-                            {firmaClienteActiva && (
-                                <FirmaCanvas onChange={setFirmaCliente} />
-                            )}
-                        </div>
                     </section>
-
-                    <div className="recibo-modal__custom-colors">
-                        <div className="recibo-modal__custom-colors-info">
-                            <span className="recibo-modal__custom-colors-icon">
-                                <img src="/icons/color.png" alt="Personalizar recibo" />
-                            </span>
-
-                            <div>
-                                <strong>Personaliza tu recibo</strong>
-                                <p>
-                                    Puedes cambiar los colores de tus recibos desde la configuración de tu empresa.
-                                </p>
-                            </div>
-                        </div>
-
-                        <button type="button" onClick={() => { window.location.href = "/empresa/configuracion#recibo-colores"; }} disabled={generando} >
-                            Personalizar colores
-                            <span>↗</span>
-                        </button>
-                    </div>
 
                     <footer className="recibo-modal__footer">
                         <button type="button" onClick={cerrar} disabled={generando} >

@@ -210,7 +210,7 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                 <h2>Perfil</h2>
 
                 <p className="configuracion__copy">
-                    Configura la identidad y las condiciones comerciales que aparecerán en tus cotizaciones.
+                    Configura la identidad y las condiciones comerciales que aparecerán en tus documentos.
                 </p>
             </div>
 

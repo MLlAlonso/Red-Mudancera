@@ -104,7 +104,7 @@ export default function ResumenSolicitud({
                             <span>Contactar</span>
                         </button>
 
-                        {["intermudanza@gmail.com", "mikkel_03@outlook.com"].includes(correoUsuario) && (
+                        {["intermudanza@gmail.com", "mikkel_03@outlook.com", "Empresa01@pruebas.com"].includes(correoUsuario) && (
                             <button type="button" className="detalle-solicitud__action" onClick={onCotizar}  >
                                 <Icon name="quote" />
                                 <span>Cotizar</span>

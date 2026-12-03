@@ -336,18 +336,6 @@
                     {{ $nombreEmpresa }}
                 </div>
             </td>
-
-            <td class="signature-cell">
-                @if($firmaCliente)
-                    <img src="{{ $firmaCliente }}" class="signature-image">
-                @endif
-
-                <div class="signature-line">
-                    Firma del cliente
-                    <br>
-                    {{ $recibo->nombre_cliente }}
-                </div>
-            </td>
         </tr>
     </table>
 

@@ -32,7 +32,7 @@ const FORM_INICIAL = {
     seguro_tipo: "no_incluir",
     seguro_porcentaje: "2",
     maniobras: [],
-    aplicar_iva: true,
+    aplicar_iva: false,
     nota_titulo: "",
     nota_texto: "",
     politica_seguro: "",
@@ -361,28 +361,6 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                 <div className="cotizacion-modal__form">
                     <div className="cotizacion-modal__content" ref={contenidoRef} >
                         {renderPaso()}
-
-                        {pasoActual === 0 && (
-                            <div className="cotizacion-modal__brand">
-                                <div>
-                                    <strong>
-                                        {datos?.empresa?.nombre_comercial || "Tu empresa"}
-                                    </strong>
-
-                                    <p>
-                                        El PDF utilizará tu logo y los colores configurados en tu perfil.
-                                        <br />
-                                        <a href="/empresa/configuracion#recibo-colores" target="_blank" rel="noopener noreferrer"  >
-                                            Configurar documento
-                                        </a>
-                                    </p>
-                                </div>
-
-                                {datos?.empresa?.logo && (
-                                    <img src={datos.empresa.logo} alt="Logo de la empresa" />
-                                )}
-                            </div>
-                        )}
                     </div>
 
                     <footer className="cotizacion-modal__footer">
