@@ -4,7 +4,7 @@
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 30px 20px 20px;
+  padding: 30px 10px 20px;
   color: variables.$text;
 
   &--feedback {
@@ -23,7 +23,7 @@
   }
 
   &__title {
-    margin: 0px;
+    margin: 0;
     color: variables.$primary;
     font-family: variables.$font-title;
     font-size: 40px;
@@ -64,8 +64,8 @@
   }
 
   /* =====================================
-       FILA SUPERIOR Y BADGES
-    ===================================== */
+     FILA SUPERIOR Y BADGES
+  ===================================== */
   &__top-row {
     display: flex;
     align-items: center;
@@ -92,7 +92,7 @@
     padding: 8px 14px;
     border-radius: 10px;
     font-family: variables.$font-title;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
     line-height: 1.2;
     box-sizing: border-box;
@@ -113,8 +113,8 @@
 
   &__badge-dot {
     display: inline-block;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     flex: 0 0 14px;
     border-radius: 50%;
     background: variables.$tertiary;
@@ -128,9 +128,6 @@
     min-width: 0;
   }
 
-  /* =====================================
-       RUTA
-    ===================================== */
   &__route {
     width: 100%;
     min-width: 0;
@@ -155,11 +152,9 @@
     flex-shrink: 0;
     color: variables.$tertiary;
     font-size: 24px;
+    font-weight: 700;
   }
 
-  /* =====================================
-       CUATRO BADGES INFORMATIVOS
-    ===================================== */
   &__quick-info {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -197,19 +192,19 @@
     }
   }
 
-  /* =====================================
-       BOTONES DE ACCIÓN
-    ===================================== */
   &__actions {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     gap: 10px;
     width: 100%;
-    margin: 0px;
+    margin: 0;
 
     .btn_cta {
-      width: 100%;
+      width: auto;
+      min-width: 220px;
       min-height: 48px;
+      padding: 0 22px;
       border-radius: 10px;
       font-size: 18px;
       font-weight: 700;
@@ -219,13 +214,14 @@
   }
 
   &__action {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    min-width: 0;
-    min-height: 40px;
-    padding: 10px 20px;
+    width: auto;
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 20px;
     border: 1px solid rgba(9, 35, 62, 0.14);
     border-radius: 10px;
     background: variables.$cards;
@@ -233,18 +229,21 @@
     font-family: variables.$font-text;
     font-size: 18px;
     font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
+    line-height: 1;
+    box-sizing: border-box;
+    vertical-align: middle;
     cursor: pointer;
+
     transition:
       background 0.2s ease,
       color 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.2s ease;
-    box-sizing: border-box;
+      border-color 0.2s ease;
 
     svg {
       flex: 0 0 20px;
+      width: 24px;
+      height: 24px;
+      margin-right: 4px;
     }
 
     span {
@@ -252,23 +251,14 @@
       overflow-wrap: anywhere;
     }
 
-    &:hover:not(:disabled) {
-      border-color: variables.$primary;
-      background: rgba(variables.$primary, 0.08);
-      transform: translateY(-1px);
-    }
-
     &:focus-visible {
       outline: 2px solid variables.$primary;
       outline-offset: 3px;
     }
 
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
     &--contact {
+      flex: 0 0 180px;
+      width: 180px;
       border-color: #D97912;
       background: #D97912;
       color: #fff;
@@ -278,11 +268,136 @@
         background: variables.$tertiary-hover;
       }
     }
+
+    &--trigger {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      width: 170px;
+      min-width: 170px;
+      list-style: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(9, 35, 62, 0.04);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover {
+        background: rgba(9, 35, 62, 0.09);
+      }
+    }
   }
 
-  /* =====================================
-   TABLA COMPARATIVA: ORIGEN Y DESTINO
-===================================== */
+  &__actions-menu {
+    position: relative;
+    display: flex;
+    flex: 0 0 170px;
+    align-items: stretch;
+    width: 170px;
+    min-width: 170px;
+    height: 46px;
+    margin: 0;
+    padding: 0;
+
+    >summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 46px;
+      min-height: 46px;
+      margin: 0;
+      padding: 0 20px;
+      box-sizing: border-box;
+      list-style: none;
+      cursor: pointer;
+      line-height: 1;
+      vertical-align: middle;
+      appearance: none;
+      -webkit-appearance: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::marker {
+        content: "";
+      }
+    }
+
+    &[open] {
+      .detalle-solicitud__action-chevron {
+        transform: rotate(225deg);
+      }
+    }
+  }
+
+  &__action-chevron {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 8px;
+    margin-top: -4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  &__actions-dropdown {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: 180px;
+    max-width: calc(100vw - 24px);
+    padding: 4px;
+    border: 1px solid rgba(9, 35, 62, 0.1);
+    border-radius: 12px;
+    background: variables.$cards;
+    box-shadow: 0 8px 28px rgba(9, 35, 62, 0.16);
+    box-sizing: border-box;
+    animation: detalleActionsIn 0.18s ease;
+  }
+
+  &__actions-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: variables.$primary;
+    font-family: variables.$font-text;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    box-sizing: border-box;
+
+    svg {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    &:hover {
+      background: rgba(9, 35, 62, 0.07);
+    }
+
+    &:focus-visible {
+      outline: 2px solid variables.$primary;
+      outline-offset: -2px;
+    }
+  }
 
   &__locations {
     width: 100%;
@@ -292,7 +407,7 @@
   &__locations-card {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 20px;
     min-width: 0;
   }
 
@@ -413,9 +528,6 @@
     }
   }
 
-  /* =====================================
-       DETALLES GENERALES Y CONTACTO
-    ===================================== */
   &__section {
     display: flex;
     flex-direction: column;
@@ -522,6 +634,18 @@
   }
 }
 
+@keyframes detalleActionsIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .detalle-solicitud {
   &__status-actions {
     display: flex;
@@ -604,63 +728,6 @@
   }
 }
 
-@media (max-width: 480px) {
-  .detalle-solicitud {
-    &__status-actions {
-      gap: 6px;
-    }
-
-    &__copy-contact {
-      width: 36px;
-      height: 36px;
-    }
-  }
-}
-
-@media (max-width: 1024px) {
-  .detalle-solicitud {
-    padding: 30px 20px 40px;
-
-    &__card {
-      padding: 22px;
-    }
-
-    &__quick-info {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    &__locations {
-      grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
-      gap: 10px;
-    }
-
-    &__location-card {
-      padding: 20px;
-    }
-
-    &__actions {
-      gap: 8px;
-    }
-
-    &__action {
-      gap: 6px;
-      padding: 10px 8px;
-      font-size: 13px;
-    }
-
-    &__locations-card {
-      gap: 18px;
-    }
-
-    &__locations-table {
-
-      th,
-      td {
-        padding: 14px 16px;
-      }
-    }
-  }
-}
 
 @media (max-width: 768px) {
   .detalle-solicitud {
@@ -719,13 +786,9 @@
   }
 }
 
-/* =========================================
-   BARRA STICKY DE ACCIONES EN MÓVIL
-========================================= */
 @media (max-width: 600px) {
   .detalle-solicitud {
-    /* Reserva espacio para que la barra fija no tape el contenido ni el final de la página. */
-    padding: 20px 12px 10px;
+    padding: 20px 10px 20px;
 
     &__title {
       font-size: 28px;
@@ -790,7 +853,6 @@
       }
     }
 
-    /* La misma sección de acciones pasa a la parte inferior de la pantalla, sin duplicar botones. */
     &__actions {
       position: fixed;
       right: 0;
@@ -799,10 +861,11 @@
       z-index: 850;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
+      align-items: stretch;
+      gap: 8px;
       width: 100%;
       margin: 0;
-      padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid rgba(9, 35, 62, 0.12);
       background: variables.$cards;
       box-shadow: 0 -6px 24px rgba(9, 35, 62, 0.12);
@@ -810,22 +873,66 @@
 
       .btn_cta {
         grid-column: 1 / -1;
-        min-height: 40px;
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
         font-size: 16px;
       }
     }
 
     &__action {
-      gap: 5px;
-      min-height: 40px;
-      padding: 5px 4px;
+      width: 100%;
+      height: 46px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 8px;
+      gap: 7px;
       font-size: 16px;
 
       svg {
-        width: 20px;
-        height: 20px;
-        flex-basis: 18px;
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
       }
+
+      &--contact {
+        width: 100%;
+        min-width: 0;
+        flex: initial;
+      }
+
+      &--trigger {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
+    &__actions-menu {
+      width: 100%;
+      min-width: 0;
+      height: 46px;
+      flex: initial;
+
+      >summary {
+        width: 100%;
+        height: 46px;
+        min-height: 46px;
+        padding: 0 8px;
+      }
+    }
+
+    &__actions-dropdown {
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: 100%;
+      min-width: 0;
+      max-height: min(60vh, 320px);
+      overflow-y: auto;
+    }
+
+    &__actions-option {
+      min-height: 30px;
+      font-size: 16px;
     }
 
     &__section {
@@ -892,10 +999,7 @@
         font-size: 14px;
       }
 
-      tbody th {
-        font-size: 14px;
-      }
-
+      tbody th,
       tbody td {
         font-size: 14px;
       }
@@ -904,11 +1008,9 @@
     &__location-heading {
       gap: 5px;
     }
-  }
 
-  .detalle-solicitud {
     &__note-text {
-      padding: 0px;
+      padding: 0;
       font-size: 14px;
     }
   }
@@ -965,7 +1067,16 @@
 
     &__action {
       gap: 5px;
-      font-size: 12px;
+      padding: 0 6px;
+      font-size: 14px;
+    }
+
+    &__actions-menu {
+      min-width: 0;
+    }
+
+    &__actions-dropdown {
+      max-width: calc(100vw - 20px);
     }
 
     &__locations-table {
@@ -975,6 +1086,25 @@
       td {
         padding: 12px 10px;
       }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detalle-solicitud {
+    &__action,
+    &__action-chevron,
+    &__actions-option {
+      transition: none;
+    }
+  }
+
+  @keyframes detalleActionsIn {
+
+    from,
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 }

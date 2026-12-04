@@ -272,6 +272,96 @@
         line-height: 1.55;
     }
 
+    &__inventory-update {
+        padding: 12px 10px;
+        margin-top: 8px;
+        border: 1px solid $border;
+        border-radius: 10px;
+        background: $background;
+
+        >p {
+            margin: 10px 0 0 30px;
+            color: $text-muted;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+    }
+
+    &__checkbox {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        input:checked+.cotizacion-modal__checkbox-custom {
+            border-color: $success;
+            background: $success;
+
+            span {
+                opacity: 1;
+                transform: rotate(45deg);
+            }
+        }
+
+        input:focus-visible+.cotizacion-modal__checkbox-custom {
+            outline: 3px solid rgba($success, .2);
+            outline-offset: 3px;
+        }
+    }
+
+    &__checkbox-custom {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        margin-top: 1px;
+        border: 1.5px solid $secondary;
+        border-radius: 5px;
+        background: #fff;
+        pointer-events: none;
+        transition: background .2s, border-color .2s;
+
+        span {
+            width: 5px;
+            height: 10px;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            opacity: 0;
+            transform: rotate(45deg) scale(.6);
+            transition: opacity .2s, transform .2s;
+        }
+    }
+
+    &__checkbox-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        strong {
+            color: $primary;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        small {
+            color: $text-muted;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+    }
+
     &__info {
         padding: 10px 14px;
         margin-bottom: 20px;
@@ -589,7 +679,7 @@
             line-height: 1.5;
         }
 
-        a{
+        a {
             color: $primary;
             font-size: 14px;
             text-decoration: none;

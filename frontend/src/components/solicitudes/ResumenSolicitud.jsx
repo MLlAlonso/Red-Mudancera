@@ -22,6 +22,12 @@ export default function ResumenSolicitud({
 
     correoUsuario
 }) {
+
+    const ejecutarAccion = (callback) => (event) => {
+        event.currentTarget.closest("details")?.removeAttribute("open");
+        callback?.();
+    };
+
     return (
         <section className="detalle-solicitud__card detalle-solicitud__summary">
             <div className="detalle-solicitud__top-row">
@@ -99,27 +105,36 @@ export default function ResumenSolicitud({
             <div className="detalle-solicitud__actions">
                 {haComprado ? (
                     <>
-                        <button type="button" className="detalle-solicitud__action detalle-solicitud__action--contact" onClick={onContactar}  >
+                        <button type="button" className="detalle-solicitud__action detalle-solicitud__action--contact" onClick={onContactar} >
                             <Icon name="whatsapp" />
                             <span>Contactar</span>
                         </button>
 
-                        {["intermudanza@gmail.com", "mikkel_03@outlook.com", "Empresa01@pruebas.com"].includes(correoUsuario) && (
-                            <button type="button" className="detalle-solicitud__action" onClick={onCotizar}  >
-                                <Icon name="quote" />
-                                <span>Cotizar</span>
-                            </button>
-                        )}
+                        <details className="detalle-solicitud__actions-menu">
+                            <summary className="detalle-solicitud__action detalle-solicitud__action--trigger">
+                                <span>Acciones</span>
+                                <span className="detalle-solicitud__action-chevron" aria-hidden="true" />
+                            </summary>
 
-                        <button type="button" className="detalle-solicitud__action" onClick={onNotas} >
-                            <Icon name="notes" />
-                            <span>Notas</span>
-                        </button>
+                            <div className="detalle-solicitud__actions-dropdown">
+                                {["intermudanza@gmail.com", "mikkel_03@outlook.com", "Empresa01@pruebas.com"].includes(correoUsuario) && (
+                                    <button type="button" className="detalle-solicitud__actions-option" onClick={ejecutarAccion(onCotizar)} >
+                                        <Icon name="quote" />
+                                        <span>Cotizar</span>
+                                    </button>
+                                )}
 
-                        <button type="button" className="detalle-solicitud__action" onClick={onRecibo} >
-                            <Icon name="receipt" />
-                            <span>Generar recibo</span>
-                        </button>
+                                <button type="button" className="detalle-solicitud__actions-option" onClick={ejecutarAccion(onNotas)} >
+                                    <Icon name="notes" />
+                                    <span>Notas</span>
+                                </button>
+
+                                <button type="button" className="detalle-solicitud__actions-option" onClick={ejecutarAccion(onRecibo)} >
+                                    <Icon name="receipt" />
+                                    <span>Generar recibo</span>
+                                </button>
+                            </div>
+                        </details>
                     </>
                 ) : (
                     <Button_cta value="Comprar contacto" onClick={onComprar} />

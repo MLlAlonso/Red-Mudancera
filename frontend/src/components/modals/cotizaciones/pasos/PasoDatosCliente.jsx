@@ -116,25 +116,31 @@ export default function PasoDatosCliente({ form, cambiar }) {
             </Campo>
 
             <Campo label="Inventario" opcional>
-                <textarea rows={6} value={form.inventario} onChange={(e) => cambiar("inventario", e.target.value)} 
-                placeholder="Describe los muebles, cajas y artículos que se van a trasladar..." />
+                <textarea rows={6} value={form.inventario} onChange={(e) => cambiar("inventario", e.target.value)}
+                    placeholder="Describe los muebles, cajas y artículos que se van a trasladar..." />
             </Campo>
 
-            <Campo label="Inventario del contacto">
-                <select value={form.inventario_actualizacion} onChange={(e) => cambiar("inventario_actualizacion", e.target.value)} >
-                    <option value="mantener">
-                        Mantener inventario actual
-                    </option>
+            <div className="cotizacion-modal__inventory-update">
+                <label className="cotizacion-modal__checkbox">
+                    <input
+                        type="checkbox"
+                        checked={form.inventario_actualizacion === "actualizar"}
+                        onChange={(e) => cambiar("inventario_actualizacion", e.target.checked ? "actualizar" : "mantener")
+                        }
+                    />
 
-                    <option value="actualizar">
-                        Actualizar inventario del contacto
-                    </option>
-                </select>
-            </Campo>
+                    <span className="cotizacion-modal__checkbox-custom">
+                        <span />
+                    </span>
 
-            <p className="cotizacion-modal__helper">
-                Si actualizas el inventario, el nuevo contenido quedará guardado en el contacto y aparecerá en sus próximas cotizaciones.
-            </p>
+                    <span className="cotizacion-modal__checkbox-content">
+                        <strong>Actualizar inventario del contacto</strong>
+                        <small>
+                            Al activarlo, el inventario de esta cotización reemplazará al actual y se guardará para futuras consultas y cotizaciones.
+                        </small>
+                    </span>
+                </label>
+            </div>
         </section>
     );
 }
