@@ -42,16 +42,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('notificaciones:check-expiring')->hourly();
 
         // Seguros: procesamiento de correos
-        $schedule->command('seguro:procesar-correos') ->everyMinute() ->withoutOverlapping() ->onOneServer();
+        $schedule->command('seguro:procesar-correos')->everyMinute()->withoutOverlapping()->onOneServer();
 
         // Leads
         $schedule->command('leads:expire')->daily();
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->shouldRenderJsonWhen(fn($request, $exception) => $request->is('api/*') || $request->expectsJson());
     })
     ->create();
-
-// Esto lo agregas ANTES del return
-// config()->set('cors', require __DIR__ . '/../config/cors.php');

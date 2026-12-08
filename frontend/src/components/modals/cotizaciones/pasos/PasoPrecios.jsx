@@ -80,7 +80,24 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
 
             {form.seguro_tipo === "cobrar" && (
                 <div className="cotizacion-modal__insurance">
-                    <Campo label="Porcentaje de seguro">
+                    <Campo label="Valor declarado por el cliente (MXN)">
+                        <div className="cotizacion-modal__money">
+                            <span>$</span>
+
+                            <input
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                value={form.seguro_valor_declarado}
+                                onChange={(e) => cambiar("seguro_valor_declarado", e.target.value)}
+                                placeholder="0.00"
+                            />
+
+                            <span>MXN</span>
+                        </div>
+                    </Campo>
+
+                    <Campo label="Porcentaje cobrado">
                         <div className="cotizacion-modal__money">
                             <input
                                 type="number"
@@ -89,13 +106,15 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                                 step="0.01"
                                 value={form.seguro_porcentaje}
                                 onChange={(e) => cambiar("seguro_porcentaje", e.target.value)}
+                                placeholder="2"
                             />
+
                             <span>%</span>
                         </div>
                     </Campo>
 
                     <div className="cotizacion-modal__calculated">
-                        <span>Valor calculado del seguro</span>
+                        <span>Importe del seguro</span>
                         <strong>{moneda(calculos.seguroCalculado)}</strong>
                     </div>
                 </div>
@@ -104,9 +123,7 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
             {form.seguro_tipo === "incluir_sin_costo" && (
                 <div className="cotizacion-modal__insurance-note">
                     <strong>Seguro incluido como cortesía</strong>
-                    <p>
-                        Se mencionará en el documento sin mostrar porcentaje ni agregar un importe al total.
-                    </p>
+                    <p> Se mencionará en el documento sin mostrar porcentaje ni agregar un importe al total. </p>
                 </div>
             )}
 
@@ -120,22 +137,11 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
 
             {form.maniobras.map((maniobra, index) => (
                 <div className="cotizacion-modal__maneuver" key={index}>
-                    <input
-                        placeholder="Descripción del servicio extra"
-                        value={maniobra.descripcion}
-                        onChange={(e) => cambiarManiobra(index, "descripcion", e.target.value)}
-                    />
+                    <input placeholder="Descripción del servicio extra" value={maniobra.descripcion} onChange={(e) => cambiarManiobra(index, "descripcion", e.target.value)} />
 
                     <div className="cotizacion-modal__money">
                         <span>$</span>
-                        <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder="0.00"
-                            value={maniobra.precio}
-                            onChange={(e) => cambiarManiobra(index, "precio", e.target.value)}
-                        />
+                        <input type="number" min="0" step="0.01" placeholder="0.00" value={maniobra.precio} onChange={(e) => cambiarManiobra(index, "precio", e.target.value)} />
                     </div>
 
                     <button type="button" onClick={() => eliminarManiobra(index)} aria-label="Eliminar maniobra" >

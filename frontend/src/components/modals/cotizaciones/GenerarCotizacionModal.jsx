@@ -7,7 +7,7 @@ import PasoDatosCliente from "./pasos/PasoDatosCliente";
 import PasoPrecios from "./pasos/PasoPrecios";
 import PasoNotas from "./pasos/PasoNotas";
 import PasoClausulas from "./pasos/PasoClausulas";
-import "@/styles/components/_generarCotizacionModal.scss";
+import "@/styles/components/Cotizacion/_generarCotizacionModal.scss";
 
 const FORM_INICIAL = {
     nombre_cliente: "",
@@ -30,6 +30,7 @@ const FORM_INICIAL = {
     inventario_actualizacion: "mantener",
     precio_mudanza: "",
     seguro_tipo: "no_incluir",
+    seguro_valor_declarado: "",
     seguro_porcentaje: "2",
     maniobras: [],
     aplicar_iva: false,
@@ -160,7 +161,8 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
     const calculos = useMemo(() => {
         const mudanza = numero(form.precio_mudanza);
         const porcentaje = form.seguro_tipo === "cobrar" ? numero(form.seguro_porcentaje) : 0;
-        const seguroCalculado = numero(mudanza * (porcentaje / 100));
+        const valorDeclarado = form.seguro_tipo === "cobrar" ? numero(form.seguro_valor_declarado) : 0;
+        const seguroCalculado = numero(valorDeclarado * (porcentaje / 100));
         const seguroCobrado = form.seguro_tipo === "cobrar" ? seguroCalculado : 0;
         const totalManiobras = numero(form.maniobras.reduce((total, maniobra) => total + numero(maniobra.precio), 0));
         const subtotal = numero(mudanza + seguroCobrado + totalManiobras);
@@ -169,6 +171,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         return {
             mudanza,
             porcentaje,
+            valorDeclarado,
             seguroCalculado,
             seguroCobrado,
             totalManiobras,
@@ -205,9 +208,16 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                 return false;
             }
 
-            if (form.seguro_tipo === "cobrar" && (form.seguro_porcentaje === "" || Number(form.seguro_porcentaje) < 0 || Number(form.seguro_porcentaje) > 100)) {
-                setError("Ingresa un porcentaje de seguro válido.");
-                return false;
+            if (form.seguro_tipo === "cobrar") {
+                if (form.seguro_valor_declarado === "" || Number(form.seguro_valor_declarado) <= 0) {
+                    setError("Ingresa un valor declarado mayor a cero.");
+                    return false;
+                }
+
+                if (form.seguro_porcentaje === "" || Number(form.seguro_porcentaje) < 0 || Number(form.seguro_porcentaje) > 100) {
+                    setError("Ingresa un porcentaje de seguro válido entre 0 y 100.");
+                    return false;
+                }
             }
 
             for (const maniobra of form.maniobras) {
@@ -250,8 +260,11 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         try {
             await generarCotizacion(solicitudId, {
                 ...form,
+                pisos_origen: form.pisos_origen === "" || form.pisos_origen == null ? null : String(form.pisos_origen),
+                pisos_destino: form.pisos_destino === "" || form.pisos_destino == null ? null : String(form.pisos_destino),
                 precio_mudanza: Number(form.precio_mudanza),
                 distancia: form.distancia === "" ? null : Number(form.distancia),
+                seguro_valor_declarado: form.seguro_tipo === "cobrar" ? Number(form.seguro_valor_declarado) : null,
                 seguro_porcentaje: form.seguro_tipo === "cobrar" ? Number(form.seguro_porcentaje) : null,
 
                 maniobras: form.maniobras.map((item) => ({
@@ -275,9 +288,6 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         }
     };
 
-    // ==========================================
-    // CONTENIDO DEL PASO
-    // ==========================================
     const propsPaso = { form, cambiar, errores, datos, calculos, moneda, };
 
     const renderPaso = () => {
@@ -318,9 +328,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                             Cotizador
                         </h2>
 
-                        <p>
-                            Prepara una propuesta personalizada para tu cliente.
-                        </p>
+                        <p> Prepara una propuesta personalizada para tu cliente. </p>
                     </div>
 
                     <button type="button" onClick={cerrar} disabled={generando} aria-label="Cerrar"  >

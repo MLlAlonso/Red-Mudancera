@@ -1,4 +1,3 @@
-
 import { getEmpresaToken } from "@/utils/auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -11,26 +10,33 @@ async function request(url, options = {}) {
         throw new Error("Tu sesión ha expirado.");
     }
 
+    const { responseType, ...fetchOptions } = options;
+
     const response = await fetch(`${API}${url}`, {
-        ...options,
+        ...fetchOptions,
         headers: {
-            Accept: options.responseType === "blob" ? "application/pdf" : "application/json",
-            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            Accept: "application/json",
+            ...(fetchOptions.body ? { "Content-Type": "application/json" } : {}),
+            "X-Requested-With": "XMLHttpRequest",
             Authorization: `Bearer ${token}`,
-            ...options.headers,
+            ...fetchOptions.headers,
         },
     });
 
     if (!response.ok) {
         const data = await response.json().catch(() => null);
 
+        if (response.status === 401) {
+            throw new Error("Tu sesión ha expirado o no tienes autorización para generar esta cotización.");
+        }
+
         if (response.status === 422 && data?.errors) {
-            const error = new Error( data.message || "Revisa los campos del formulario."  );
+            const error = new Error( data.message || "Revisa los campos del formulario." );
             error.errors = data.errors;
             throw error;
         }
 
-        throw new Error( data?.message || "No fue posible procesar la solicitud." );
+        throw new Error( data?.message || `No fue posible procesar la solicitud (${response.status}).` );
     }
 
     return response;

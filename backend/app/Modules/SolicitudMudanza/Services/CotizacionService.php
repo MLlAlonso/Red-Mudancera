@@ -83,8 +83,9 @@ class CotizacionService
 
         $totalManiobras = round(collect($maniobras)->sum('precio'), 2);
         $tipoSeguro = $data['seguro_tipo'];
-        $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) ($data['seguro_porcentaje'] ?? $configuracion['seguro_porcentaje']) : 0;
-        $importeSeguroCalculado = round($precioMudanza * ($porcentajeSeguro / 100), 2);
+        $valorDeclarado = $tipoSeguro === 'cobrar' ? round((float) $data['seguro_valor_declarado'], 2) : 0;
+        $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) $data['seguro_porcentaje'] : 0;
+        $importeSeguroCalculado = round($valorDeclarado * ($porcentajeSeguro / 100), 2);
         $seguroCobrado = $tipoSeguro === 'cobrar' ? $importeSeguroCalculado : 0;
         $subtotal = round($precioMudanza + $seguroCobrado + $totalManiobras, 2);
         $aplicarIva = (bool) $data['aplicar_iva'];
@@ -121,6 +122,7 @@ class CotizacionService
             'precios' => [
                 'precio_mudanza' => $precioMudanza,
                 'seguro_tipo' => $tipoSeguro,
+                'seguro_valor_declarado' => $valorDeclarado,
                 'seguro_porcentaje' => $porcentajeSeguro,
                 'seguro_calculado' => $importeSeguroCalculado,
                 'seguro_cobrado' => $seguroCobrado,

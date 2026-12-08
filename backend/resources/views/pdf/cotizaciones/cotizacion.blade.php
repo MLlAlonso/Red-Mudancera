@@ -453,8 +453,8 @@
                 <td>
                     <span class="label">Distancia</span>
                     <span class="value">
-                        {{ $cotizacion['servicio']['distancia'] !== null 
-                        ? number_format((float) $cotizacion['servicio']['distancia'], 2) . ' km' : 'No especificada' }}
+                        {{ $cotizacion['servicio']['distancia'] !== null
+    ? number_format((float) $cotizacion['servicio']['distancia'], 2) . ' km' : 'No especificada' }}
                     </span>
                 </td>
 
@@ -469,8 +469,6 @@
     </div>
 
     <div class="section">
-        <div class="section-title">DETALLES DEL ORIGEN</div>
-
         <div class="location-card page-break-avoid">
             <div class="location-heading">
                 ORIGEN
@@ -524,8 +522,6 @@
     </div>
 
     <div class="section">
-        <div class="section-title">DETALLES DEL DESTINO</div>
-
         <div class="location-card page-break-avoid">
             <div class="location-heading">
                 DESTINO
@@ -614,6 +610,10 @@
                     <tr>
                         <td class="price-concept">
                             Seguro ({{ number_format((float) $cotizacion['precios']['seguro_porcentaje'], 2) }}%)
+                            <br>
+                            <span class="muted">
+                                Valor declarado: {{ $formatoPrecio($cotizacion['precios']['seguro_valor_declarado']) }}
+                            </span>
                         </td>
 
                         <td>
