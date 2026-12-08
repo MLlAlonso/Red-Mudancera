@@ -95,12 +95,9 @@ class ReciboService
                 'monto' => $data['monto'],
                 'total_acordado' => $data['total_acordado'] ?? null,
                 'observaciones' => $data['observaciones'] ?? null,
-
-                // Referencias de las firmas utilizadas en este recibo.
                 'firma_empresa_path' => $firmaPath,
                 'firma_cliente_path' => $firmaClientePath,
-
-                // Snapshot de la información de la empresa.
+                
                 'empresa_snapshot' => [
                     'nombre' => $configuracion['nombre_comercial'],
                     'nombre_comercial' => $configuracion['nombre_comercial'],
@@ -120,7 +117,7 @@ class ReciboService
             ]);
         });
 
-        return $this->pdfService->generar($recibo);
+        return $recibo;
     }
 
     public function obtenerPorEmpresa(Empresa $empresa, int $reciboId): Recibo

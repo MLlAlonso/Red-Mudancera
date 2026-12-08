@@ -280,7 +280,7 @@
 
             <tr>
                 <td colspan="2">
-                    <span class="label">Total acordado</span>
+                    <span class="label">Importe total del servicio</span>
                     <span class="value">
                         @if($recibo->total_acordado !== null)
                             ${{ number_format($recibo->total_acordado, 2) }} MXN
@@ -293,7 +293,7 @@
         </table>
 
         <div class="amount">
-            <span class="label">MONTO DE ESTE PAGO</span>
+            <span class="label">IMPORTE DEL PAGO</span>
             <strong>
                 ${{ number_format($recibo->monto, 2) }}
             </strong>
@@ -303,12 +303,12 @@
     </div>
 
     <div class="notes">
-        <strong>NOTAS IMPORTANTES</strong>
+        <strong>CONDICIONES DEL RECIBO</strong>
         <br>
         Este recibo ampara únicamente el pago descrito en este documento.
         No es una factura ni un comprobante fiscal.
         <br>
-        El saldo se liquida a la entrega, antes de descargar.
+        El saldo pendiente deberá liquidarse antes de la descargar.
         <br>
         Los datos de este recibo se usan solo para el servicio contratado.
         <br>

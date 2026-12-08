@@ -25,7 +25,7 @@ const FORMAS_PAGO = [
 
 const NOTAS = [
     "Este recibo ampara únicamente el pago descrito en este documento. No es una factura ni un comprobante fiscal.",
-    "El saldo se liquida a la entrega, antes de descargar.",
+    "El saldo pendiente deberá liquidarse antes de la descargar.",
     "Los datos de este recibo se usan solo para el servicio contratado.",
     "Conserva este documento hasta que concluya el servicio.",
 ];
@@ -248,7 +248,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                         <h2 id="recibo-modal-title">
                             Generar recibo
                         </h2>
-                        <p>  Registra el pago del servicio contratado. </p>
+                        <p>  Registra un pago del servicio contratado. </p>
                     </div>
 
                     <button type="button" onClick={cerrar} disabled={generando} aria-label="Cerrar" >
@@ -287,7 +287,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                                 </select>
                             </Campo>
 
-                            <Campo label="Monto de este pago" required>
+                            <Campo label="Importe del pago" required>
                                 <div className="recibo-modal__money">
                                     <span>$</span>
                                     <input
@@ -303,7 +303,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                                 </div>
                             </Campo>
 
-                            <Campo label="Total acordado (opcional)">
+                            <Campo label="Importe total del servicio (opcional)">
                                 <div className="recibo-modal__money">
                                     <span>$</span>
                                     <input
@@ -321,7 +321,7 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                     </section>
 
                     <section className="recibo-modal__section">
-                        <h3>Notas del recibo</h3>
+                        <h3>Condiciones del recibo</h3>
 
                         <div className="recibo-modal__notes">
                             {NOTAS.map((nota, index) => (

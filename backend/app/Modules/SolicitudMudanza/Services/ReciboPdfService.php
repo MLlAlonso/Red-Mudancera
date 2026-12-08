@@ -13,7 +13,7 @@ class ReciboPdfService
     private const CLOUDINARY_HOST = 'res.cloudinary.com';
     private const CLOUDINARY_PATH = '/dt3jhwxfw/image/upload/';
 
-    public function generar(Recibo $recibo): Recibo
+    public function generar(Recibo $recibo): string
     {
         $empresa = $recibo->empresa_snapshot ?? [];
         $colores = $recibo->colores_snapshot ?? [];
@@ -33,17 +33,7 @@ class ReciboPdfService
             ]
         )->setPaper('letter', 'portrait');
 
-        $directorio = 'recibos/documentos';
-        $nombre = $recibo->folio . '.pdf';
-        $path = $directorio . '/' . $nombre;
-        $guardado = Storage::disk('local')->put($path, $pdf->output());
-
-        if (!$guardado) {
-            throw new RuntimeException('No fue posible guardar el PDF del recibo.');
-        }
-
-        $recibo->update(['pdf_path' => $path,]);
-        return $recibo->fresh();
+        return $pdf->output();
     }
 
     /**

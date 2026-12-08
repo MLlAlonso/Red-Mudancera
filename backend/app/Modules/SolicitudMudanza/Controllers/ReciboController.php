@@ -24,21 +24,40 @@ class ReciboController extends Controller
         return response()->json($this->service->obtenerDatos(auth('empresa')->user(), $solicitudId));
     }
 
-    public function store(StoreReciboRequest $request, $solicitudId)
-    {
-        $recibo = $this->service->crear(auth('empresa')->user(), $solicitudId, $request->validated());
-        return response()->json(['message' => 'Recibo generado correctamente.',  'data' => $recibo,], 201);
-    }
-
     public function index($solicitudId)
     {
         return response()->json(['data' => $this->service->listar(auth('empresa')->user(), $solicitudId),]);
     }
 
+    public function store(StoreReciboRequest $request, $solicitudId)
+    {
+        $recibo = $this->service->crear(
+            auth('empresa')->user(),
+            $solicitudId,
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Recibo generado correctamente.',
+            'data' => $recibo,
+        ], 201);
+    }
+
     public function download($id)
     {
-        $recibo = $this->service->obtenerPorEmpresa(auth('empresa')->user(), $id);
-        return response()->download($this->pdfService->obtenerRuta($recibo), $recibo->folio . '.pdf', ['Content-Type' => 'application/pdf']);
+        $recibo = $this->service->obtenerPorEmpresa( auth('empresa')->user(), $id );
+        $contenido = $this->pdfService->generar($recibo);
+
+        return response()->streamDownload(
+            function () use ($contenido) {
+                echo $contenido;
+            },
+            $recibo->folio . '.pdf',
+            [
+                'Content-Type' => 'application/pdf',
+                'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+            ]
+        );
     }
 
     public function firma(UpdateFirmaReciboRequest $request)

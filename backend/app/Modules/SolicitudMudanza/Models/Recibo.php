@@ -26,7 +26,6 @@ class Recibo extends Model
         'firma_cliente_path',
         'empresa_snapshot',
         'colores_snapshot',
-        'pdf_path',
     ];
 
     protected $casts = [
