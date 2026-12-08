@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ReciboColoresManager from "@/components/empresa/ReciboColoresManager";
 import { empresaConfiguracionDocumentos } from "@/services/empresaConfiguracionDocumentos";
 import { uploadLogoEmpresaToCloudinary } from "@/utils/cloudinaryUpload";
+import FirmasReciboManager from "@/components/empresa/FirmasReciboManager";
 
 import "@/styles/components/_perfilEmpresaDocumentos.scss";
 
@@ -269,6 +270,8 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                 <div className="perfil-documentos__colors">
                     <ReciboColoresManager />
                 </div>
+
+                <FirmasReciboManager />
 
                 <div className="perfil-documentos__section-heading">
                     <h3>Pie de página</h3>

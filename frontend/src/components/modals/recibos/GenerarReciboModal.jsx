@@ -6,7 +6,7 @@ import FirmaCanvas from "./FirmaCanvas";
 import { uploadToCloudinary } from "@/utils/cloudinaryUpload";
 import { dataUrlToFile } from "@/utils/reciboImagen";
 import { obtenerDatosRecibo, generarRecibo, descargarRecibo, actualizarFirma, } from "@/services/recibos";
-import "@/styles/components/_generarReciboModal.scss";
+import "@/styles/components/Recibo/_generarReciboModal.scss";
 
 const TIPOS_PAGO = [
     { value: "anticipo", label: "Anticipo" },
@@ -72,13 +72,11 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
         observaciones: "",
     });
 
-    const [firmaEmpresa, setFirmaEmpresa] = useState("");
     const [firmaCliente, setFirmaCliente] = useState("");
-    const [guardarFirma, setGuardarFirma] = useState(true);
-    const [usarFirmaGuardada, setUsarFirmaGuardada] = useState(true);
     const [firmaClienteActiva, setFirmaClienteActiva] = useState(false);
     const [errores, setErrores] = useState({});
     const [googleListo, setGoogleListo] = useState(false);
+    const [firmaSeleccionadaId, setFirmaSeleccionadaId] = useState("");
 
     const cambiar = (campo, valor) => {
         setForm((actual) => ({ ...actual, [campo]: valor, }));
@@ -98,7 +96,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
             try {
                 const response = await obtenerDatosRecibo(solicitudId);
                 if (!activo) return;
-
                 setDatos(response);
                 const solicitud = response?.solicitud ?? {};
 
@@ -109,8 +106,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                     destino: solicitud.destino ?? "",
                     ciudad: solicitud.ciudad ?? "",
                 }));
-
-                setUsarFirmaGuardada(Boolean(response?.firma?.disponible && response?.firma?.imagen));
             } catch (e) {
                 if (activo) setError(e.message);
             } finally {
@@ -175,9 +170,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
         return () => listener.remove();
     }, [googleListo]);
 
-    const firmaPredeterminada = datos?.firma?.imagen || null;
-    const firmaFinal = usarFirmaGuardada ? null : firmaEmpresa;
-
     const finalizar = async (event) => {
         event.preventDefault();
         setError("");
@@ -193,8 +185,8 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
             return;
         }
 
-        if (!usarFirmaGuardada && !firmaEmpresa) {
-            setError("Debes agregar tu firma para continuar.");
+        if (!firmaSeleccionadaId) {
+            setError("Selecciona una firma de la empresa para continuar.");
             return;
         }
 
@@ -203,30 +195,6 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
         try {
             let firmaEmpresaUrl = null;
             let firmaClienteUrl = null;
-
-            // ==========================================
-            // FIRMA DE LA EMPRESA
-            // ==========================================
-            if (usarFirmaGuardada) {
-                firmaEmpresaUrl = datos?.firma?.imagen ?? null;
-
-                if (!firmaEmpresaUrl) {
-                    throw new Error("No se encontró la firma predeterminada.");
-                }
-            } else {
-                const archivoEmpresa = dataUrlToFile(firmaEmpresa, `firma-empresa-${solicitudId}.png`);
-                const subidaEmpresa = await uploadToCloudinary(archivoEmpresa);
-                firmaEmpresaUrl = subidaEmpresa.url;
-
-                if (guardarFirma) {
-                    await actualizarFirma(firmaEmpresaUrl);
-
-                    setDatos((actual) => ({
-                        ...actual,
-                        firma: { disponible: true, imagen: firmaEmpresaUrl, },
-                    }));
-                }
-            }
 
             if (firmaClienteActiva && firmaCliente) {
                 const archivoCliente = dataUrlToFile(firmaCliente, `firma-cliente-${solicitudId}.png`);
@@ -240,9 +208,8 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
                     ...form,
                     monto: Number(form.monto),
                     total_acordado: form.total_acordado === "" ? null : Number(form.total_acordado),
-                    firma_empresa: firmaEmpresaUrl,
                     firma_cliente: firmaClienteUrl,
-                    guardar_firma: false,
+                    firma_empresa_id: Number(firmaSeleccionadaId),
                 }
             );
 
@@ -371,40 +338,56 @@ export default function GenerarReciboModal({ solicitudId, onClose, onSuccess, })
 
                         <div className="recibo-modal__signature">
                             <div className="recibo-modal__signature-heading">
-                                <strong>
-                                    Firma de {datos?.empresa?.representante || datos?.empresa?.nombre}
-                                </strong>
+                                <p> Selecciona la firma que deseas utilizar en este recibo. </p>
                             </div>
 
-                            {datos?.firma?.disponible && (
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={usarFirmaGuardada}
-                                        onChange={(e) => { setUsarFirmaGuardada(e.target.checked); setFirmaEmpresa(""); }}
-                                    />
-                                    Usar mi firma guardada
-                                </label>
-                            )}
+                            {datos?.firmas?.length > 0 ? (
+                                <div className="recibo-modal__firma-selector">
+                                    <select id="firma_empresa" value={firmaSeleccionadaId} onChange={(e) => setFirmaSeleccionadaId(e.target.value)} required >
+                                        <option value="" disabled>
+                                            Selecciona una firma
+                                        </option>
 
-                            {usarFirmaGuardada && firmaPredeterminada ? (
-                                <div className="recibo-modal__saved-signature">
-                                    <img src={firmaPredeterminada} alt="Firma predeterminada" />
-                                    <span>
-                                        Firma predeterminada
-                                    </span>
+                                        {datos.firmas.map((firma) => (
+                                            <option key={firma.id} value={firma.id}>
+                                                {firma.nombre}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {firmaSeleccionadaId && (() => {
+                                        const firmaSeleccionada = datos.firmas.find((firma) => String(firma.id) === String(firmaSeleccionadaId));
+                                        if (!firmaSeleccionada) return null;
+
+                                        return (
+                                            <div className="recibo-modal__firma-preview">
+                                                <div className="recibo-modal__firma-preview-header">
+                                                    <div>
+                                                        <strong>
+                                                            {firmaSeleccionada.nombre}
+                                                        </strong>
+                                                        <span> Firma seleccionada para el recibo </span>
+                                                    </div>
+
+                                                    <span className="recibo-modal__firma-status">
+                                                        Seleccionada
+                                                    </span>
+                                                </div>
+
+                                                <div className="recibo-modal__firma-preview-image">
+                                                    <img src={firmaSeleccionada.imagen_url} alt={`Firma ${firmaSeleccionada.nombre}`} />
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
                             ) : (
-                                <>
-                                    <FirmaCanvas onChange={setFirmaEmpresa} />
-
-                                    <label>
-                                        <input type="checkbox" checked={guardarFirma} onChange={(e) => setGuardarFirma(e.target.checked)} />
-                                        Guardar esta firma para futuros recibos
-                                    </label>
-                                </>
+                                <div className="recibo-modal__no-firmas">
+                                    <p>
+                                        Todavía no tienes firmas registradas.
+                                    </p>
+                                </div>
                             )}
-
                         </div>
                     </section>
 

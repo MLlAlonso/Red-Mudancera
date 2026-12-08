@@ -7,6 +7,7 @@ use App\Modules\SolicitudMudanza\Controllers\SolicitudMudanzaController;
 use App\Modules\SolicitudMudanza\Controllers\ReciboController;
 use App\Modules\SolicitudMudanza\Controllers\ReciboColorController;
 use App\Modules\SolicitudMudanza\Controllers\CotizacionController;
+use App\Modules\SolicitudMudanza\Controllers\FirmaReciboController;
 
 Route::prefix('solicitudes-mudanza')->group(function () {
     Route::post('/', [SolicitudMudanzaController::class, 'store']);
@@ -37,13 +38,18 @@ Route::prefix('solicitudes-mudanza')->group(function () {
         Route::put('/recibos/firma', [ReciboController::class, 'firma']);
         Route::delete('/recibos/firma', [ReciboController::class, 'eliminarFirma']);
 
-        Route::get( '/{solicitudId}/cotizacion/datos', [CotizacionController::class, 'datos']  );
-        Route::post( '/{solicitudId}/cotizacion',  [CotizacionController::class, 'generar'] );
+        Route::get('/{solicitudId}/cotizacion/datos', [CotizacionController::class, 'datos']);
+        Route::post('/{solicitudId}/cotizacion',  [CotizacionController::class, 'generar']);
     });
 
     Route::middleware('auth:empresa')->prefix('empresa/recibos')->group(function () {
         Route::get('/colores', [ReciboColorController::class, 'show']);
         Route::put('/colores', [ReciboColorController::class, 'update']);
         Route::delete('/colores', [ReciboColorController::class, 'reset']);
+
+        Route::get('/firmas', [FirmaReciboController::class, 'index']);
+        Route::post('/firmas', [FirmaReciboController::class, 'store']);
+        Route::put('/firmas/{id}', [FirmaReciboController::class, 'update']);
+        Route::delete('/firmas/{id}', [FirmaReciboController::class, 'destroy']);
     });
 });

@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Modules\SolicitudMudanza\Requests;
-
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreReciboRequest extends FormRequest
@@ -24,7 +23,7 @@ class StoreReciboRequest extends FormRequest
             'monto' => ['required', 'numeric', 'gt:0', 'max:9999999999.99',],
             'total_acordado' => ['nullable', 'numeric', 'gt:0', 'max:9999999999.99',],
             'observaciones' => ['nullable', 'string', 'max:2000',],
-            'firma_empresa' => ['nullable', 'string', 'url', 'max:2048',],
+            'firma_empresa_id' => ['required', 'integer'],
             'firma_cliente' => ['nullable', 'string', 'url', 'max:2048',],
             'guardar_firma' => ['sometimes', 'boolean',],
         ];
@@ -42,8 +41,7 @@ class StoreReciboRequest extends FormRequest
             'forma_pago.required' => 'Selecciona la forma de pago.',
             'monto.required' => 'Ingresa el monto recibido.',
             'monto.gt' => 'El monto debe ser mayor a cero.',
-            'firma_empresa.url' => 'La firma de la empresa debe ser una URL válida.',
-            'firma_cliente.url' => 'La firma del cliente debe ser una URL válida.',
+            'firma_empresa_id.required' => 'Selecciona una firma para generar el recibo.',
         ];
     }
 }

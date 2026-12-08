@@ -86,3 +86,33 @@ export async function eliminarFirma() {
     const response = await request(`${BASE_RECIBOS}/recibos/firma`, { method: "DELETE", });
     return response.json();
 }
+
+const BASE_FIRMAS = "/solicitudes-mudanza/empresa/recibos/firmas";
+
+export async function listarFirmasRecibo() {
+    const response = await request(BASE_FIRMAS);
+    return response.json();
+}
+
+export async function crearFirmaRecibo(data) {
+    const response = await request(BASE_FIRMAS, {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+
+    return response.json();
+}
+
+export async function actualizarFirmaRecibo(id, data) {
+    const response = await request(`${BASE_FIRMAS}/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+    });
+
+    return response.json();
+}
+
+export async function eliminarFirmaRecibo(id) {
+    const response = await request(`${BASE_FIRMAS}/${id}`, { method: "DELETE", });
+    return response.json();
+}

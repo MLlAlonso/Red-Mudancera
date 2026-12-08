@@ -1,4 +1,4 @@
-@use "../utils/variables" as *;
+@use "../../utils/variables" as *;
 
 .recibo-modal {
     position: relative;
@@ -310,7 +310,6 @@
         color: $primary;
         font-family: $font-title;
         font-size: 16px;
-        font-weight: 800;
         line-height: 1.4;
         margin-bottom: 14px;
     }
@@ -489,6 +488,127 @@
         }
     }
 
+    &__firma-selector {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        >label {
+            color: $primary;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        >select {
+            width: 100%;
+            min-height: 48px;
+            padding: 11px 42px 11px 14px;
+            border: 1px solid #dce2e6;
+            border-radius: 9px;
+            background-color: #fff;
+            color: $text;
+            font-family: $font-text;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+
+            &:focus {
+                border-color: $success;
+                box-shadow: 0 0 0 3px rgba($success, .12);
+            }
+        }
+    }
+
+    &__firma-preview {
+        margin-top: 8px;
+        padding: 16px;
+        border: 1px solid #e0e9e4;
+        border-radius: 12px;
+        background: #f8fbf9;
+        animation: firmaPreviewIn .25s ease;
+    }
+
+    &__firma-preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+
+        >div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+
+            strong {
+                color: $primary;
+                font-size: 14px;
+                font-weight: 800;
+            }
+
+            span {
+                color: $text-muted;
+                font-size: 14px;
+            }
+        }
+    }
+
+    &__firma-status {
+        flex-shrink: 0;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: rgba($success, .1);
+        color: $success;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    &__firma-preview-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 125px;
+        padding: 10px;
+        border: 1px solid #e5e9e7;
+        border-radius: 9px;
+        background: #fff;
+
+        img {
+            display: block;
+            width: 100%;
+            max-width: 380px;
+            height: 100px;
+            object-fit: contain;
+        }
+    }
+
+    &__no-firmas {
+        padding: 12px;
+        border: 1px dashed #dce2e6;
+        border-radius: 9px;
+        background: #f8faf9;
+
+        p {
+            margin: 0 0 10px;
+            color: $text;
+            font-size: 14px;
+        }
+
+        a {
+            color: $success;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
     @media (max-width: 768px) {
         width: min(700px, 96vw);
         max-height: 94dvh;
@@ -530,8 +650,8 @@
         }
 
         &__grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 17px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 10px;
         }
 
         &__section {
@@ -565,11 +685,25 @@
                 justify-content: center;
             }
         }
+
+        &__firma-preview {
+            padding: 10px;
+        }
+
+        &__firma-preview-header {
+            align-items: flex-start;
+        }
+
+        &__firma-preview-image {
+            min-height: 110px;
+            padding: 10px;
+
+            img {
+                height: 90px;
+            }
+        }
     }
 
-    // ------------------------------------------
-    // SMALL MOBILE
-    // ------------------------------------------
     @media (max-width: 380px) {
         &__overlay {
             padding: 8px;
@@ -602,6 +736,18 @@
         &__footer {
             gap: 10px;
         }
+    }
+}
+
+@keyframes firmaPreviewIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import Input from "@/components/common/Input";
 import BaseModal from "@/components/modals/BaseModal";
 import OneSignal from "react-onesignal";
 import MensajesWhatsappManager from "@/components/empresa/MensajesWhatsappManager";
@@ -13,29 +12,16 @@ import "@/styles/pages/empresa/_empresaConfiguracion.scss";
 export default function ConfiguracionPage() {
     const [empresa, setEmpresa] = useState(null);
     const [ciudades, setCiudades] = useState([]);
-    const [editando, setEditando] = useState(false);
-    const [loading, setLoading] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [showErrorModal, setShowErrorModal] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const ciudadesValidas = ciudades.filter(c => c && c.trim() !== "");
-    const [diasRestantes, setDiasRestantes] = useState(null);
-    const [ultimaModificacion, setUltimaModificacion] = useState(null);
     const [pushEnabled, setPushEnabled] = useState(false);
     const [pushLoading, setPushLoading] = useState(true);
 
     const getCookie = (name) => {
         const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
         return match ? match[2] : null;
-    };
-
-    const abrirConfirmacion = () => {
-        if (ciudadesValidas.length < 2) {
-            setErrorMessage("Debes seleccionar 2 destinos para activar el radar");
-            setShowErrorModal(true);
-            return;
-        }
-        setShowConfirmModal(true);
     };
 
     const calcularTiempoRestante = (updatedAt) => {
@@ -62,6 +48,15 @@ export default function ConfiguracionPage() {
             year: "numeric",
         });
     };
+
+    const CORREOS_AUTORIZADOS_DOCUMENTOS = [
+        "intermudanza@gmail.com",
+        "mikkel_03@outlook.com",
+        "Empresa01@pruebas.com",
+    ].map(correo => correo.trim().toLowerCase());
+
+    const correoEmpresa = String(empresa?.email || "").trim().toLowerCase();
+    const puedeVerDocumentos = CORREOS_AUTORIZADOS_DOCUMENTOS.includes(correoEmpresa);
 
     // =========================
     // FETCH EMPRESA + CONFIG
@@ -114,17 +109,6 @@ export default function ConfiguracionPage() {
     // =========================
     // HANDLERS
     // =========================
-    const handleCiudadChange = (index, value) => {
-        const nuevas = [...ciudades];
-        nuevas[index] = value;
-        setCiudades(nuevas);
-    };
-
-    const agregarCiudad = () => {
-        if (ciudades.length >= 2) return;
-        setCiudades([...ciudades, ""]);
-    };
-
     const guardar = async () => {
         const token = getCookie("token_empresa");
         setLoading(true);
@@ -221,9 +205,11 @@ export default function ConfiguracionPage() {
                     )}
                 </div>
 
-                <div id="recibo-colores" className="configuracion__block">
-                    <PerfilEmpresaDocumentos empresa={empresa} />
-                </div>
+                {puedeVerDocumentos && (
+                    <div id="recibo-colores" className="configuracion__block">
+                        <PerfilEmpresaDocumentos empresa={empresa} />
+                    </div>
+                )}
 
                 <div className="configuracion__block">
                     <MensajesWhatsappManager />

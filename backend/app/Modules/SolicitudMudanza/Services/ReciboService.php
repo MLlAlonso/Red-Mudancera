@@ -54,6 +54,14 @@ class ReciboService
                 'imagen' => $this->firmaService->obtenerFirmaData($empresa),
             ],
 
+            'firmas' => $this->firmaService->listarFirmas($empresa)
+                ->map(fn($firma) => [
+                    'id' => $firma->id,
+                    'nombre' => $firma->nombre,
+                    'imagen_url' => $firma->imagen_url,
+                ])
+                ->values(),
+
             'colores' => $this->colorService->obtener($empresa),
         ];
     }
@@ -61,20 +69,8 @@ class ReciboService
     public function crear(Empresa $empresa, int $solicitudId, array $data): Recibo
     {
         $solicitud = $this->obtenerSolicitud($empresa, $solicitudId);
-        $firmaNueva = $data['firma_empresa'] ?? null;
-
-        if ($firmaNueva) {
-            $firmaPath = !empty($data['guardar_firma'])
-                ? $this->firmaService->guardarFirma($empresa, $firmaNueva)
-                : $this->firmaService->guardarFirmaTemporal($firmaNueva);
-        } else {
-            $firmaPath = $this->firmaService->obtenerFirma($empresa);
-        }
-
-        if (!$firmaPath) {
-            throw ValidationException::withMessages(['firma_empresa' => 'Debes dibujar, cargar o guardar tu firma antes de generar el recibo.',]);
-        }
-
+        $firma = $this->firmaService->obtenerFirmaPorId($empresa, (int) $data['firma_empresa_id']);
+        $firmaPath = $firma->imagen_url;
         $firmaClientePath = null;
 
         if (!empty($data['firma_cliente'])) {
@@ -99,9 +95,12 @@ class ReciboService
                 'monto' => $data['monto'],
                 'total_acordado' => $data['total_acordado'] ?? null,
                 'observaciones' => $data['observaciones'] ?? null,
+
+                // Referencias de las firmas utilizadas en este recibo.
                 'firma_empresa_path' => $firmaPath,
                 'firma_cliente_path' => $firmaClientePath,
 
+                // Snapshot de la información de la empresa.
                 'empresa_snapshot' => [
                     'nombre' => $configuracion['nombre_comercial'],
                     'nombre_comercial' => $configuracion['nombre_comercial'],

@@ -7,12 +7,13 @@ use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use App\Modules\Empresa\Models\EmpresaImagen;
+use App\Modules\Empresa\Models\EmpresaNota;
+use App\Modules\Empresa\Models\EmpresaFirmaRecibo;
 use App\Modules\Usuario\Models\Usuario;
 use App\Modules\Servicio\Models\Servicio;
 use App\Modules\Notificacion\Models\Notificacion;
 use App\Modules\SolicitudMudanza\Models\LeadCompra;
 use App\Modules\SolicitudMudanza\Models\SolicitudMudanza;
-use App\Modules\Empresa\Models\EmpresaNota;
 use App\Modules\Tutorial\Models\EmpresaTutorialVisto;
 
 class Empresa extends Authenticatable
@@ -167,5 +168,10 @@ class Empresa extends Authenticatable
     public function mensajesWhatsapp()
     {
         return $this->hasMany(EmpresaMensajeWhatsapp::class, 'empresa_id');
+    }
+
+    public function firmasRecibo()
+    {
+        return $this->hasMany(EmpresaFirmaRecibo::class, 'empresa_id');
     }
 }
