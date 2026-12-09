@@ -6,7 +6,6 @@ import { obtenerDatosCotizacion, generarCotizacion, } from "@/services/cotizacio
 import PasoDatosCliente from "./pasos/PasoDatosCliente";
 import PasoPrecios from "./pasos/PasoPrecios";
 import PasoNotas from "./pasos/PasoNotas";
-import PasoClausulas from "./pasos/PasoClausulas";
 import "@/styles/components/Cotizacion/_generarCotizacionModal.scss";
 
 const FORM_INICIAL = {
@@ -36,9 +35,8 @@ const FORM_INICIAL = {
     aplicar_iva: false,
     nota_titulo: "",
     nota_texto: "",
-    politica_seguro: "",
-    incluye_servicio: "",
-    condiciones_pago_cancelacion: "",
+    plantilla_clausulas_id: "",
+    bloques_clausulas: [],
 };
 
 const PASOS = [
@@ -51,12 +49,8 @@ const PASOS = [
         descripcion: "Define el precio y los conceptos adicionales.",
     },
     {
-        titulo: "Notas",
-        descripcion: "Agrega información particular para esta cotización.",
-    },
-    {
-        titulo: "Políticas y condiciones",
-        descripcion: "Revisa las condiciones que aparecerán en el documento.",
+        titulo: "Notas, cláusulas y condiciones",
+        descripcion: "Personaliza el contenido que aparecerá en tu cotización.",
     },
 ];
 
@@ -102,9 +96,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
     };
 
     const cerrar = useCallback(() => {
-        if (!generando) {
-            onClose?.();
-        }
+        if (!generando) { onClose?.(); }
     }, [generando, onClose]);
 
     useClickOutside(modalRef, cerrar);
@@ -140,9 +132,6 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                     tipo_mudanza: solicitud.tipo_mudanza === "compartida" ? "compartida" : "exclusiva",
                     inventario: limpiarInventario(solicitud.inventario),
                     seguro_porcentaje: String(configuracion.seguro_porcentaje ?? 2),
-                    politica_seguro: configuracion.politica_seguro || "",
-                    incluye_servicio: configuracion.incluye_servicio || "",
-                    condiciones_pago_cancelacion: configuracion.condiciones_pago_cancelacion || "",
                 }));
             } catch (e) {
                 if (activo) setError(e.message);
@@ -226,13 +215,20 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                     return false;
                 }
 
-                if (
-                    maniobra.precio === "" ||
-                    Number(maniobra.precio) < 0
-                ) {
+                if (maniobra.precio === "" || Number(maniobra.precio) < 0) {
                     setError("Ingresa un precio válido para cada maniobra.");
                     return false;
                 }
+            }
+        }
+
+        if (pasoActual === 2) {
+            const bloquesActivos = form.bloques_clausulas.filter((bloque) => bloque.activo);
+            const bloqueIncompleto = bloquesActivos.some((bloque) => !bloque.titulo?.trim() || !bloque.contenido?.trim());
+
+            if (bloqueIncompleto) {
+                setError("Completa el título y contenido de todos los bloques que quieras incluir.");
+                return false;
             }
         }
 
@@ -253,7 +249,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
     };
 
     const finalizar = async () => {
-        if (pasoActual !== 3 || generando) return;
+        if (pasoActual !== 2 || generando) return;
         if (!validarPaso()) return;
         setGenerando(true);
 
@@ -272,6 +268,14 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                     precio: Number(item.precio),
                 })),
 
+                bloques_clausulas: form.bloques_clausulas
+                    .filter((bloque) => bloque.activo)
+                    .map((bloque, index) => ({
+                        titulo: bloque.titulo.trim(),
+                        contenido: bloque.contenido.trim(),
+                        orden: index,
+                    })),
+
                 aplicar_iva: Boolean(form.aplicar_iva),
             });
 
@@ -279,10 +283,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
             onClose?.();
         } catch (e) {
             setError(e.message);
-
-            if (e.errors) {
-                setErrores(e.errors);
-            }
+            if (e.errors) { setErrores(e.errors); }
         } finally {
             setGenerando(false);
         }
@@ -300,9 +301,6 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
 
             case 2:
                 return <PasoNotas {...propsPaso} />;
-
-            case 3:
-                return <PasoClausulas {...propsPaso} />;
 
             default:
                 return null;

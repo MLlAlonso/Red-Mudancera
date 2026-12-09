@@ -36,13 +36,9 @@ class EmpresaConfiguracionDocumentosController extends Controller
         $empresa = $request->user();
 
         $datos = $request->validate([
-            'nombre_comercial' => ['required', 'string', 'max:150',],
-            'clausulas' => ['required', 'array',],
-            'clausulas.politica_seguro' => ['nullable', 'string', 'max:5000',],
-            'clausulas.incluye_servicio' => ['nullable', 'string', 'max:5000',],
-            'clausulas.condiciones_pago_cancelacion' => ['nullable', 'string', 'max:5000',],
-            'seguro_porcentaje' => ['required', 'numeric', 'min:0', 'max:100',],
-            'pie_pagina' => ['nullable', 'string', 'max:2000',],
+            'nombre_comercial' => ['required', 'string', 'max:150'],
+            'seguro_porcentaje' => ['required', 'numeric', 'min:0', 'max:100'],
+            'pie_pagina' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $configuracion = $this->configuracionService->actualizar($empresa, $datos);
@@ -51,6 +47,30 @@ class EmpresaConfiguracionDocumentosController extends Controller
             'success' => true,
             'message' => 'La configuración de documentos se actualizó correctamente.',
             'configuracion' => $configuracion,
+        ]);
+    }
+
+    public function actualizarPlantillas(Request $request)
+    {
+        $empresa = $request->user();
+
+        $datos = $request->validate([
+            'plantillas' => ['present', 'array', 'max:50'],
+            'plantillas.*.id' => ['required', 'string', 'max:100'],
+            'plantillas.*.nombre' => ['required', 'string', 'max:150'],
+            'plantillas.*.bloques' => ['present', 'array', 'max:50'],
+            'plantillas.*.bloques.*.id' => ['required', 'string', 'max:100'],
+            'plantillas.*.bloques.*.titulo' => ['required', 'string', 'max:150'],
+            'plantillas.*.bloques.*.contenido' => ['required', 'string', 'max:5000'],
+            'plantillas.*.bloques.*.orden' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $configuracion = $this->configuracionService->actualizarPlantillas($empresa,  $datos['plantillas']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Las plantillas se actualizaron correctamente.',
+            'plantillas' => $configuracion['plantillas_clausulas'],
         ]);
     }
 }

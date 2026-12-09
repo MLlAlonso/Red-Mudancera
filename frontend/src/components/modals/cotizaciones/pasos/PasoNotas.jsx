@@ -1,5 +1,15 @@
 "use client";
 
+import { useState } from "react";
+
+function nuevoId() {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) {
+        return `bloque-cotizacion-${crypto.randomUUID()}`;
+    }
+
+    return `bloque-cotizacion-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 function Campo({ label, children, opcional = false }) {
     return (
         <div className="cotizacion-modal__field">
@@ -14,30 +24,254 @@ function Campo({ label, children, opcional = false }) {
     );
 }
 
-export default function PasoNotas({ form, cambiar }) {
+export default function PasoNotas({ form, cambiar, datos }) {
+    const [bloqueEditando, setBloqueEditando] = useState(null);
+    const [mostrarNuevoBloque, setMostrarNuevoBloque] = useState(false);
+    const [nuevoBloque, setNuevoBloque] = useState({ titulo: "", contenido: "", });
+    const plantillas = datos?.configuracion?.plantillas_clausulas || [];
+    const bloques = form.bloques_clausulas || [];
+
+    const seleccionarPlantilla = (plantillaId) => {
+        if (plantillaId === form.plantilla_clausulas_id) return;
+
+        if (bloques.length > 0 && !window.confirm("Cambiar de plantilla reemplazará los bloques actuales de esta cotización. ¿Deseas continuar?")) {
+            return;
+        }
+
+        const plantilla = plantillas.find((item) => item.id === plantillaId);
+
+        const nuevosBloques = plantilla
+            ? [...(plantilla.bloques || [])]
+                .sort((a, b) => Number(a.orden) - Number(b.orden))
+                .map((bloque, index) => ({
+                    id: nuevoId(),
+                    titulo: bloque.titulo,
+                    contenido: bloque.contenido,
+                    orden: index,
+                    activo: true,
+                    origen: "plantilla",
+                }))
+            : [];
+
+        cambiar("plantilla_clausulas_id", plantillaId);
+        cambiar("bloques_clausulas", nuevosBloques);
+        setBloqueEditando(null);
+        setMostrarNuevoBloque(false);
+    };
+
+    const actualizarBloque = (id, campo, valor) => {
+        cambiar("bloques_clausulas", bloques.map((bloque) => bloque.id === id ? { ...bloque, [campo]: valor } : bloque));
+    };
+
+    const moverBloque = (index, direccion) => {
+        const destino = index + direccion;
+        if (destino < 0 || destino >= bloques.length) return;
+
+        const nuevos = [...bloques];
+        [nuevos[index], nuevos[destino]] = [nuevos[destino], nuevos[index],];
+
+        cambiar("bloques_clausulas", nuevos.map((bloque, i) => ({ ...bloque, orden: i, })));
+    };
+
+    const eliminarBloque = (id) => {
+        cambiar(
+            "bloques_clausulas",
+            bloques
+                .filter((bloque) => bloque.id !== id)
+                .map((bloque, index) => ({ ...bloque, orden: index, }))
+        );
+
+        if (bloqueEditando === id) {
+            setBloqueEditando(null);
+        }
+    };
+
+    const agregarBloque = () => {
+        const titulo = nuevoBloque.titulo.trim();
+        const contenido = nuevoBloque.contenido.trim();
+
+        if (!titulo || !contenido) return;
+
+        cambiar("bloques_clausulas", [
+            ...bloques,
+            {
+                id: nuevoId(),
+                titulo,
+                contenido,
+                orden: bloques.length,
+                activo: true,
+                origen: "personalizado",
+            },
+        ]);
+
+        setNuevoBloque({ titulo: "", contenido: "" });
+        setMostrarNuevoBloque(false);
+    };
+
+    const activos = bloques.filter((bloque) => bloque.activo).length;
+
     return (
         <section className="cotizacion-modal__section">
             <div className="cotizacion-modal__section-heading">
                 <span>03</span>
+
                 <div>
-                    <h3>Notas de esta cotización</h3>
-                    <p> Agrega información particular para este cliente. No se guarda en tu perfil ni en el contacto. </p>
+                    <h3>Cláusulas y condiciones</h3>
+                    <p>
+                        Personaliza la información adicional que recibirá tu cliente.
+                    </p>
                 </div>
             </div>
 
-            <Campo label="Título del bloque" opcional>
-                <input value={form.nota_titulo} onChange={(e) => cambiar("nota_titulo", e.target.value)} placeholder="Ej. Vigencia de la cotización" />
+            <Campo label="Seleccionar plantilla">
+                <select value={form.plantilla_clausulas_id || ""} onChange={(e) => seleccionarPlantilla(e.target.value)}  >
+                    <option value="">Sin plantilla</option>
+
+                    {plantillas.map((plantilla) => (
+                        <option key={plantilla.id} value={plantilla.id}>
+                            {plantilla.nombre}
+                        </option>
+                    ))}
+                </select>
             </Campo>
 
-            <Campo label="Texto" opcional>
-                <textarea rows={6} value={form.nota_texto} onChange={(e) => cambiar("nota_texto", e.target.value)} placeholder="Ej. Precio vigente por 15 días." />
-            </Campo>
+
+
+            <div className="cotizacion-modal__clauses-summary">
+                <span>
+                    {activos} de {bloques.length} bloques incluidos
+                </span>
+                <span>
+                    {bloques.length} en total
+                </span>
+            </div>
+
+            {bloques.length > 0 ? (
+                <div className="cotizacion-modal__clauses">
+                    {bloques.map((bloque, index) => (
+                        <article
+                            key={bloque.id}
+                            className={`cotizacion-modal__clause-card ${!bloque.activo ? "is-disabled" : ""}`}
+                        >
+                            <div className="cotizacion-modal__clause-heading">
+                                <div className="cotizacion-modal__clause-title">
+                                    <span>{index + 1}</span>
+                                    <strong>{bloque.titulo || "Bloque sin título"}</strong>
+                                </div>
+
+                                <span className="cotizacion-modal__clause-origin">
+                                    {bloque.origen === "personalizado" ? "Solo esta cotización" : "Desde plantilla"}
+                                </span>
+                            </div>
+
+                            {bloqueEditando === bloque.id ? (
+                                <div className="cotizacion-modal__clause-editor">
+                                    <Campo label="Título">
+                                        <input
+                                            maxLength={150}
+                                            value={bloque.titulo}
+                                            onChange={(e) => actualizarBloque(bloque.id, "titulo", e.target.value)}
+                                        />
+                                    </Campo>
+
+                                    <Campo label="Contenido">
+                                        <textarea
+                                            rows={5}
+                                            maxLength={5000}
+                                            value={bloque.contenido}
+                                            onChange={(e) => actualizarBloque(bloque.id, "contenido", e.target.value)}
+                                        />
+                                    </Campo>
+
+                                    <button type="button" className="cotizacion-modal__clause-action" onClick={() => setBloqueEditando(null)} >
+                                        Terminar edición
+                                    </button>
+                                </div>
+                            ) : (
+                                <p className="cotizacion-modal__clause-content">
+                                    {bloque.contenido}
+                                </p>
+                            )}
+
+                            <div className="cotizacion-modal__clause-actions">
+                                <button type="button" disabled={index === 0} onClick={() => moverBloque(index, -1)} title="Mover hacia arriba"  >
+                                    ↑ Subir
+                                </button>
+
+                                <button type="button" disabled={index === bloques.length - 1} onClick={() => moverBloque(index, 1)} title="Mover hacia abajo"  >
+                                    ↓ Bajar
+                                </button>
+
+                                <button type="button" onClick={() => setBloqueEditando(bloqueEditando === bloque.id ? null : bloque.id)} >
+                                    {bloqueEditando === bloque.id ? "Cerrar edición" : "Editar"}
+                                </button>
+
+                                <button type="button" onClick={() => actualizarBloque(bloque.id, "activo", !bloque.activo)}  >
+                                    {bloque.activo ? "Omitir" : "Incluir"}
+                                </button>
+
+                                <button type="button" className="is-danger" onClick={() => eliminarBloque(bloque.id)}  >
+                                    Eliminar
+                                </button>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            ) : (
+                <div className="cotizacion-modal__clauses-empty">
+                    No has agregado cláusulas. Puedes seleccionar una plantilla
+                    o crear bloques personalizados para esta cotización.
+                </div>
+            )}
+
+            {mostrarNuevoBloque ? (
+                <div className="cotizacion-modal__new-clause">
+                    <h4>Nuevo bloque para esta cotización</h4>
+
+                    <Campo label="Título">
+                        <input
+                            maxLength={150}
+                            value={nuevoBloque.titulo}
+                            onChange={(e) => setNuevoBloque((actual) => ({ ...actual, titulo: e.target.value, }))}
+                            placeholder="Ej. Vigencia del servicio"
+                        />
+                    </Campo>
+
+                    <Campo label="Contenido">
+                        <textarea
+                            rows={5}
+                            maxLength={5000}
+                            value={nuevoBloque.contenido}
+                            onChange={(e) => setNuevoBloque((actual) => ({ ...actual, contenido: e.target.value, }))}
+                            placeholder="Escribe las condiciones..."
+                        />
+                    </Campo>
+
+                    <div className="cotizacion-modal__clause-actions">
+                        <button type="button" onClick={() => setMostrarNuevoBloque(false)}  >
+                            Cancelar
+                        </button>
+
+                        <button type="button" onClick={agregarBloque} disabled={!nuevoBloque.titulo.trim() || !nuevoBloque.contenido.trim()} >
+                            Agregar bloque
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <button type="button" className="cotizacion-modal__add" onClick={() => setMostrarNuevoBloque(true)} >
+                    <span>+</span>
+                    Agregar bloque personalizado
+                </button>
+            )}
+
+
 
             <div className="cotizacion-modal__info">
-                <strong>Información adicional</strong>
+                <strong>Personaliza las condiciones de esta cotización</strong>
                 <p>
-                    Estos datos aparecerán únicamente en el PDF que estás preparando.
-                    No modificarán la información general de tu empresa.
+                    Puedes modificar, omitir, eliminar y reordenar los bloques.
+                    También puedes agregar condiciones nuevas. Ninguno de estos
+                    cambios modificará tus plantillas guardadas.
                 </p>
             </div>
         </section>

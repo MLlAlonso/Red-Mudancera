@@ -5,16 +5,12 @@ import ReciboColoresManager from "@/components/empresa/ReciboColoresManager";
 import { empresaConfiguracionDocumentos } from "@/services/empresaConfiguracionDocumentos";
 import { uploadLogoEmpresaToCloudinary } from "@/utils/cloudinaryUpload";
 import FirmasReciboManager from "@/components/empresa/FirmasReciboManager";
+import PlantillasClausulasManager from "@/components/empresa/PlantillasClausulasManager";
 
 import "@/styles/components/_perfilEmpresaDocumentos.scss";
 
 const CONFIG_DEFAULT = {
     nombre_comercial: "",
-    clausulas: {
-        politica_seguro: "",
-        incluye_servicio: "",
-        condiciones_pago_cancelacion: "",
-    },
     seguro_porcentaje: 0,
     pie_pagina: "",
 };
@@ -40,13 +36,12 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                 const configuracion = data.configuracion || {};
 
                 setForm({
-                    nombre_comercial: configuracion.nombre_comercial ?? data.empresa?.nombre_comercial ?? data.empresa?.empresa ?? empresa?.empresa ?? "",
-
-                    clausulas: {
-                        politica_seguro: configuracion.clausulas?.politica_seguro || "",
-                        incluye_servicio: configuracion.clausulas?.incluye_servicio || "",
-                        condiciones_pago_cancelacion: configuracion.clausulas?.condiciones_pago_cancelacion || "",
-                    },
+                    nombre_comercial:
+                        configuracion.nombre_comercial ??
+                        data.empresa?.nombre_comercial ??
+                        data.empresa?.empresa ??
+                        empresa?.empresa ??
+                        "",
 
                     seguro_porcentaje: configuracion.seguro_porcentaje ?? 0,
                     pie_pagina: configuracion.pie_pagina || "",
@@ -63,31 +58,11 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
         };
 
         cargarConfiguracion();
-
-        return () => {
-            activo = false;
-        };
+        return () => { activo = false; };
     }, [empresa]);
 
     const cambiarCampo = (campo, valor) => {
-        setForm((actual) => ({
-            ...actual,
-            [campo]: valor,
-        }));
-
-        setMensaje("");
-        setError("");
-    };
-
-    const cambiarClausula = (campo, valor) => {
-        setForm((actual) => ({
-            ...actual,
-            clausulas: {
-                ...actual.clausulas,
-                [campo]: valor,
-            },
-        }));
-
+        setForm((actual) => ({ ...actual, [campo]: valor, }));
         setMensaje("");
         setError("");
     };
@@ -96,11 +71,7 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const tiposPermitidos = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        ];
+        const tiposPermitidos = [ "image/jpeg", "image/png", "image/webp",  ];
 
         if (!tiposPermitidos.includes(file.type)) {
             setError("Selecciona una imagen JPG, PNG o WEBP.");
@@ -180,10 +151,6 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                 setForm({
                     ...CONFIG_DEFAULT,
                     ...data.configuracion,
-                    clausulas: {
-                        ...CONFIG_DEFAULT.clausulas,
-                        ...data.configuracion.clausulas,
-                    },
                 });
             }
 
@@ -219,9 +186,7 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                 <div className="perfil-documentos__section-heading">
                     <h3>Identidad</h3>
 
-                    <p>
-                        Aquí puedes personalizar tus cotizaciones con el logo, nombre y color de tu empresa.
-                    </p>
+                    <p> Aquí puedes personalizar tus cotizaciones con el logo, nombre y color de tu empresa. </p>
                 </div>
 
                 <div className="perfil-documentos__identity">
@@ -243,9 +208,7 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
                                 </button>
                             )}
 
-                            <small>
-                                JPG, PNG o WEBP. Máximo 5MB.
-                            </small>
+                            <small> JPG, PNG o WEBP. Máximo 5MB. </small>
                         </div>
                     </div>
 
@@ -299,49 +262,7 @@ export default function PerfilEmpresaDocumentos({ empresa }) {
             </div>
 
             <div className="perfil-documentos__section">
-                <div className="perfil-documentos__section-heading"  id="clausulas-heading">
-                    <h3>Cláusulas y condiciones</h3>
-
-                    <p>
-                        Aquí puedes explicar las condiciones de tu servicio:
-                        forma de pago, anticipos, cancelaciones, seguro,
-                        qué incluye la mudanza y cualquier otra condición
-                        que quieras dejar clara al cliente.
-                    </p>
-                </div>
-
-                <div className="perfil-documentos__field">
-                    <label>Qué incluye y qué no incluye el servicio</label>
-
-                    <textarea
-                        rows={5}
-                        value={form.clausulas.incluye_servicio}
-                        onChange={(e) => cambiarClausula("incluye_servicio", e.target.value)}
-                        placeholder="Aquí puedes explicar qué está incluido en tu precio (carga, transporte, descarga, materiales de protección) y qué no (desinstalaciones, mascotas, objetos perecederos, trámites especiales)."
-                    />
-                </div>
-
-                <div className="perfil-documentos__field">
-                    <label>Condiciones de pago y cancelación</label>
-
-                    <textarea
-                        rows={5}
-                        value={form.clausulas.condiciones_pago_cancelacion}
-                        onChange={(e) => cambiarClausula("condiciones_pago_cancelacion", e.target.value)}
-                        placeholder="Aquí puedes explicar tu anticipo requerido, cómo se liquida el saldo, y tu política de cancelación (por ejemplo, tiempo mínimo de aviso)."
-                    />
-                </div>
-
-                <div className="perfil-documentos__field">
-                    <label>Política de seguros</label>
-
-                    <textarea
-                        rows={5}
-                        value={form.clausulas.politica_seguro}
-                        onChange={(e) => cambiarClausula("politica_seguro", e.target.value)}
-                        placeholder="Aquí puedes explicar cómo funciona tu seguro: si cubres el valor declarado por el cliente, qué porcentaje cobras, y qué queda fuera (objetos no declarados, daños preexistentes, etc.)"
-                    />
-                </div>
+                <PlantillasClausulasManager />
             </div>
 
             <div className="perfil-documentos__section">

@@ -11,13 +11,7 @@ class EmpresaConfiguracionDocumentosService
 
         return [
             'nombre_comercial' => $configuracion['nombre_comercial'] ?? $empresa->empresa,
-
-            'clausulas' => [
-                'politica_seguro' => $configuracion['clausulas']['politica_seguro'] ?? '',
-                'incluye_servicio' => $configuracion['clausulas']['incluye_servicio'] ?? '',
-                'condiciones_pago_cancelacion' => $configuracion['clausulas']['condiciones_pago_cancelacion'] ?? '',
-            ],
-
+            'plantillas_clausulas' => $configuracion['plantillas_clausulas'] ?? [],
             'seguro_porcentaje' => $configuracion['seguro_porcentaje'] ?? 2,
             'pie_pagina' => $configuracion['pie_pagina'] ?? '',
         ];
@@ -27,20 +21,27 @@ class EmpresaConfiguracionDocumentosService
     {
         $configuracionActual = $empresa->configuracion_documentos ?? [];
 
-        $configuracionActualizada = [
+        $configuracionActualizada = array_merge($configuracionActual, [
             'nombre_comercial' => $datos['nombre_comercial'] ?? $empresa->empresa,
-
-            'clausulas' => [
-                'politica_seguro' => $datos['clausulas']['politica_seguro'] ?? '',
-                'incluye_servicio' => $datos['clausulas']['incluye_servicio'] ?? '',
-                'condiciones_pago_cancelacion' => $datos['clausulas']['condiciones_pago_cancelacion'] ?? '',
-            ],
-
             'seguro_porcentaje' => $datos['seguro_porcentaje'] ?? 2,
             'pie_pagina' => $datos['pie_pagina'] ?? '',
-        ];
+        ]);
 
+        // Las plantillas se conservan al guardar los demás datos.
+        $configuracionActualizada['plantillas_clausulas'] = $configuracionActual['plantillas_clausulas'] ?? [];
+        unset($configuracionActualizada['clausulas']);
         $empresa->configuracion_documentos = $configuracionActualizada;
+        $empresa->save();
+
+        return $this->obtener($empresa->fresh());
+    }
+
+    public function actualizarPlantillas(Empresa $empresa, array $plantillas): array
+    {
+        $configuracion = $empresa->configuracion_documentos ?? [];
+        $configuracion['plantillas_clausulas'] = $plantillas;
+        unset($configuracion['clausulas']);
+        $empresa->configuracion_documentos = $configuracion;
         $empresa->save();
 
         return $this->obtener($empresa->fresh());

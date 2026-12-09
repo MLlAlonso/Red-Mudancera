@@ -20,10 +20,10 @@ class GenerarCotizacionRequest extends FormRequest
             'destino' => ['required', 'string', 'max:1000'],
             'tipo_vivienda_origen' => ['nullable', 'string', 'max:150'],
             'tipo_vivienda_destino' => ['nullable', 'string', 'max:150'],
-            'pisos_origen' => [ 'nullable', 'string', 'max:50', ],
+            'pisos_origen' => ['nullable', 'string', 'max:50',],
             'elevador_origen' => ['nullable', 'string', 'max:100'],
             'acarreo_origen' => ['nullable', 'string', 'max:150'],
-            'pisos_destino' => [ 'nullable', 'string', 'max:50', ],
+            'pisos_destino' => ['nullable', 'string', 'max:50',],
             'elevador_destino' => ['nullable', 'string', 'max:100'],
             'acarreo_destino' => ['nullable', 'string', 'max:150'],
             'tipo_servicio' => ['nullable', 'string', 'max:100'],
@@ -41,9 +41,10 @@ class GenerarCotizacionRequest extends FormRequest
             'aplicar_iva' => ['required', 'boolean'],
             'nota_titulo' => ['nullable', 'string', 'max:150'],
             'nota_texto' => ['nullable', 'string', 'max:2000'],
-            'politica_seguro' => ['nullable', 'string', 'max:5000'],
-            'incluye_servicio' => ['nullable', 'string', 'max:5000'],
-            'condiciones_pago_cancelacion' => ['nullable', 'string', 'max:5000',],
+            'bloques_clausulas' => ['nullable', 'array', 'max:50'],
+            'bloques_clausulas.*.titulo' => ['required', 'string', 'max:150'],
+            'bloques_clausulas.*.contenido' => ['required', 'string', 'max:5000'],
+            'bloques_clausulas.*.orden' => ['required', 'integer', 'min:0'],
         ];
     }
 

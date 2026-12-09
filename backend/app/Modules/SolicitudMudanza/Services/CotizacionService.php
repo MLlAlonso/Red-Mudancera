@@ -55,9 +55,7 @@ class CotizacionService
 
             'configuracion' => [
                 'seguro_porcentaje' => $configuracion['seguro_porcentaje'],
-                'politica_seguro' => $configuracion['clausulas']['politica_seguro'],
-                'incluye_servicio' => $configuracion['clausulas']['incluye_servicio'],
-                'condiciones_pago_cancelacion' => $configuracion['clausulas']['condiciones_pago_cancelacion'],
+                'plantillas_clausulas' => $configuracion['plantillas_clausulas'] ?? [],
                 'pie_pagina' => $configuracion['pie_pagina'],
             ],
 
@@ -92,6 +90,20 @@ class CotizacionService
         $porcentajeIva = 16;
         $importeIva = $aplicarIva  ? round($subtotal * ($porcentajeIva / 100), 2) : 0;
         $total = round($subtotal + $importeIva, 2);
+
+        $bloquesClausulas = collect($data['bloques_clausulas'] ?? [])
+            ->sortBy('orden')
+            ->values()
+            ->map(function ($bloque, $index) {
+                return [
+                    'titulo' => trim($bloque['titulo']),
+                    'contenido' => trim($bloque['contenido']),
+                    'orden' => $index,
+                ];
+            })
+            ->filter(fn($bloque) => $bloque['titulo'] !== '' && $bloque['contenido'] !== '')
+            ->values()
+            ->all();
 
         $cotizacion = [
             'fecha' => now()->format('d/m/Y'),
@@ -140,11 +152,7 @@ class CotizacionService
                 'texto' => $data['nota_texto'] ?? null,
             ],
 
-            'clausulas' => [
-                'politica_seguro' => $data['politica_seguro'] ?? $configuracion['clausulas']['politica_seguro'],
-                'incluye_servicio' => $data['incluye_servicio'] ?? $configuracion['clausulas']['incluye_servicio'],
-                'condiciones_pago_cancelacion' => $data['condiciones_pago_cancelacion'] ?? $configuracion['clausulas']['condiciones_pago_cancelacion'],
-            ],
+            'clausulas' => $bloquesClausulas,
         ];
 
         $datosEmpresa = [

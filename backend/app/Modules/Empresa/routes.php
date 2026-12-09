@@ -66,8 +66,9 @@ Route::prefix('empresa')->group(function () {
         Route::delete('/mensajes-whatsapp/{id}',  [EmpresaMensajeWhatsappController::class, 'destroy'])->whereNumber('id');
 
         // Configuración de documentos de la empresa
-        Route::get( '/configuracion-documentos', [EmpresaConfiguracionDocumentosController::class, 'show'] );
-        Route::put( '/configuracion-documentos', [EmpresaConfiguracionDocumentosController::class, 'update'] );
+        Route::get('/configuracion-documentos', [EmpresaConfiguracionDocumentosController::class, 'show']);
+        Route::put('/configuracion-documentos', [EmpresaConfiguracionDocumentosController::class, 'update']);
+        Route::put('/configuracion-documentos/plantillas', [EmpresaConfiguracionDocumentosController::class, 'actualizarPlantillas']);
     });
 
     Route::get('/empresas/{id}', [EmpresaPublicController::class, 'show']);

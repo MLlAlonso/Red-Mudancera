@@ -1,3 +1,4 @@
+
 import { getEmpresaToken } from "@/utils/auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -47,6 +48,19 @@ export const empresaConfiguracionDocumentos = {
                 method: "PUT",
                 headers: { ...obtenerHeaders(), "Content-Type": "application/json", },
                 body: JSON.stringify(configuracion),
+            }
+        );
+
+        return procesarRespuesta(response);
+    },
+
+    async actualizarPlantillas(plantillas) {
+        const response = await fetch(
+            `${API}/empresa/configuracion-documentos/plantillas`,
+            {
+                method: "PUT",
+                headers: { ...obtenerHeaders(), "Content-Type": "application/json", },
+                body: JSON.stringify({ plantillas }),
             }
         );
 

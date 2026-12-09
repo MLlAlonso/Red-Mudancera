@@ -703,33 +703,19 @@
         </div>
     @endif
 
-    <div class="section">
-        <div class="section-title">CONDICIONES DEL SERVICIO</div>
+    @if(!empty($cotizacion['clausulas']))
+        <div class="section">
+            <div class="section-title">CLÁUSULAS Y CONDICIONES</div>
 
-        @if($cotizacion['clausulas']['politica_seguro'])
-            <div class="clause">
-                <strong>POLÍTICA DE SEGURO</strong>
+            @foreach($cotizacion['clausulas'] as $bloque)
+                <div class="clause page-break-avoid">
+                    <strong>{{ $bloque['titulo'] }}</strong>
 
-                {!! nl2br(e($cotizacion['clausulas']['politica_seguro'])) !!}
-            </div>
-        @endif
-
-        @if($cotizacion['clausulas']['incluye_servicio'])
-            <div class="clause">
-                <strong>EL SERVICIO INCLUYE Y EXCLUYE</strong>
-
-                {!! nl2br(e($cotizacion['clausulas']['incluye_servicio'])) !!}
-            </div>
-        @endif
-
-        @if($cotizacion['clausulas']['condiciones_pago_cancelacion'])
-            <div class="clause">
-                <strong>CONDICIONES DE PAGO Y CANCELACIÓN</strong>
-
-                {!! nl2br(e($cotizacion['clausulas']['condiciones_pago_cancelacion'])) !!}
-            </div>
-        @endif
-    </div>
+                    {!! nl2br(e($bloque['contenido'])) !!}
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <div class="footer">
         <strong>{{ $empresaNombre }}</strong>
