@@ -35,6 +35,11 @@ export default function PlantillasClausulasManager() {
     const [bloqueEditando, setBloqueEditando] = useState(null);
     const [formBloque, setFormBloque] = useState({ titulo: "", contenido: "", });
     const plantillaActual = plantillas.find((item) => item.id === plantillaSeleccionada);
+    const [mostrarNuevaPlantilla, setMostrarNuevaPlantilla] = useState(false);
+    const [nombreNuevaPlantilla, setNombreNuevaPlantilla] = useState("");
+    const [modalCopiarBloque, setModalCopiarBloque] = useState(false);
+    const [bloqueCopiar, setBloqueCopiar] = useState(null);
+    const [plantillasDestino, setPlantillasDestino] = useState([]);
 
     useEffect(() => {
         let activo = true;
@@ -43,7 +48,6 @@ export default function PlantillasClausulasManager() {
             try {
                 const data = await empresaConfiguracionDocumentos.obtener();
                 if (!activo) return;
-
                 setPlantillas(normalizarPlantillas(data.configuracion?.plantillas_clausulas || []));
             } catch (e) {
                 if (activo) setError(e.message);
@@ -53,7 +57,6 @@ export default function PlantillasClausulasManager() {
         };
 
         cargar();
-
         return () => { activo = false; };
     }, []);
 
@@ -65,7 +68,6 @@ export default function PlantillasClausulasManager() {
 
     const guardarPlantillas = async (nuevasPlantillas = plantillas) => {
         if (guardando) return;
-
         setGuardando(true);
         setError("");
         setMensaje("");
@@ -83,10 +85,14 @@ export default function PlantillasClausulasManager() {
     };
 
     const crearPlantilla = () => {
-        const nombre = window.prompt("Nombre de la nueva plantilla:");
-        if (nombre === null) return;
+        setNombreNuevaPlantilla("");
+        setMostrarNuevaPlantilla(true);
+        setError("");
+        setMensaje("");
+    };
 
-        const nombreLimpio = nombre.trim();
+    const guardarNuevaPlantilla = () => {
+        const nombreLimpio = nombreNuevaPlantilla.trim();
 
         if (!nombreLimpio) {
             setError("Escribe un nombre para la plantilla.");
@@ -107,7 +113,15 @@ export default function PlantillasClausulasManager() {
         const siguientes = [...plantillas, nueva];
         cambiarPlantillas(siguientes);
         setPlantillaSeleccionada(nueva.id);
+        setMostrarNuevaPlantilla(false);
+        setNombreNuevaPlantilla("");
         guardarPlantillas(siguientes);
+    };
+
+    const cancelarNuevaPlantilla = () => {
+        setMostrarNuevaPlantilla(false);
+        setNombreNuevaPlantilla("");
+        setError("");
     };
 
     const renombrarPlantilla = () => {
@@ -139,7 +153,6 @@ export default function PlantillasClausulasManager() {
         const confirmar = window.confirm(`¿Eliminar la plantilla "${plantillaActual.nombre}" y todos sus bloques?`);
 
         if (!confirmar) return;
-
         const siguientes = plantillas.filter((item) => item.id !== plantillaActual.id);
         cambiarPlantillas(siguientes);
         setPlantillaSeleccionada("");
@@ -160,7 +173,6 @@ export default function PlantillasClausulasManager() {
 
     const guardarBloque = () => {
         if (!plantillaActual) return;
-
         const titulo = formBloque.titulo.trim();
         const contenido = formBloque.contenido.trim();
 
@@ -170,7 +182,6 @@ export default function PlantillasClausulasManager() {
         }
 
         const bloquesActuales = [...plantillaActual.bloques];
-
         let nuevosBloques;
 
         if (bloqueEditando) {
@@ -226,6 +237,58 @@ export default function PlantillasClausulasManager() {
         guardarPlantillas(siguientes);
     };
 
+    const abrirCopiarBloque = (bloque) => {
+        setBloqueCopiar(bloque);
+        setPlantillasDestino([]);
+        setModalCopiarBloque(true);
+        setError("");
+    };
+
+    const cambiarPlantillaDestino = (plantillaId) => {
+        setPlantillasDestino((actuales) => actuales.includes(plantillaId) ? actuales.filter((id) => id !== plantillaId) : [...actuales, plantillaId]);
+    };
+
+    const confirmarCopiarBloque = () => {
+        if (!bloqueCopiar || !plantillasDestino.length) {
+            setError("Selecciona al menos una plantilla de destino.");
+            return;
+        }
+
+        const siguientes = plantillas.map((plantilla) => {
+            if (!plantillasDestino.includes(plantilla.id)) {
+                return plantilla;
+            }
+
+            // Evitar copiar un bloque a la plantilla donde ya existe.
+            const bloqueExistente = plantilla.bloques.some(
+                (bloque) => bloque.titulo.trim().toLowerCase() ===
+                    bloqueCopiar.titulo.trim().toLowerCase() && bloque.contenido.trim() === bloqueCopiar.contenido.trim()
+            );
+
+            if (bloqueExistente) {
+                return plantilla;
+            }
+
+            return {
+                ...plantilla,
+                bloques: [
+                    ...plantilla.bloques,
+                    {
+                        ...bloqueCopiar,
+                        id: nuevoId("bloque"),
+                        orden: plantilla.bloques.length,
+                    },
+                ],
+            };
+        });
+
+        cambiarPlantillas(siguientes);
+        setModalCopiarBloque(false);
+        setBloqueCopiar(null);
+        setPlantillasDestino([]);
+        guardarPlantillas(siguientes);
+    };
+
     if (loading) {
         return <p className="plantillas-clausulas__muted">Cargando plantillas...</p>;
     }
@@ -241,6 +304,38 @@ export default function PlantillasClausulasManager() {
                 <button type="button" className="plantillas-clausulas__primary" onClick={crearPlantilla} disabled={guardando} >
                     + Crear plantilla
                 </button>
+
+                {mostrarNuevaPlantilla && (
+                    <div className="plantillas-clausulas__new-template">
+                        <label htmlFor="nombre-nueva-plantilla">
+                            Nombre de la plantilla
+                        </label>
+
+                        <input
+                            id="nombre-nueva-plantilla"
+                            type="text"
+                            maxLength={100}
+                            autoFocus
+                            placeholder="Ej. Mudanza residencial"
+                            value={nombreNuevaPlantilla}
+                            onChange={(e) => setNombreNuevaPlantilla(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") guardarNuevaPlantilla();
+                                if (e.key === "Escape") cancelarNuevaPlantilla();
+                            }}
+                        />
+
+                        <div className="plantillas-clausulas__new-template-actions">
+                            <button type="button" onClick={cancelarNuevaPlantilla} disabled={guardando} >
+                                Cancelar
+                            </button>
+
+                            <button type="button" onClick={guardarNuevaPlantilla} disabled={guardando} >
+                                Guardar plantilla
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="plantillas-clausulas__selector">
@@ -301,40 +396,7 @@ export default function PlantillasClausulasManager() {
                                             ↓ Bajar
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setBloqueEditando(bloque.id);
-                                                const destinoId = window.prompt("Nombre de la plantilla de destino:", "");
-
-                                                if (destinoId === null) return;
-                                                const destino = plantillas.find((item) => item.nombre.toLowerCase() === destinoId.trim().toLowerCase());
-
-                                                if (!destino) {
-                                                    setError("No se encontró una plantilla con ese nombre.");
-                                                    return;
-                                                }
-
-                                                if (destino.id === plantillaActual.id) {
-                                                    setError("Selecciona otra plantilla.");
-                                                    return;
-                                                }
-
-                                                const siguientes = plantillas.map((item) =>
-                                                    item.id === destino.id ? {
-                                                        ...item, bloques: [...item.bloques,
-                                                        {
-                                                            ...bloque,
-                                                            id: nuevoId("bloque"),
-                                                            orden: item.bloques.length,
-                                                        },],
-                                                    } : item
-                                                );
-
-                                                cambiarPlantillas(siguientes);
-                                                guardarPlantillas(siguientes);
-                                            }}
-                                        >
+                                        <button type="button" onClick={() => abrirCopiarBloque(bloque)} >
                                             Copiar a otra
                                         </button>
 
@@ -413,6 +475,72 @@ export default function PlantillasClausulasManager() {
 
                             <button type="button" onClick={guardarBloque} >
                                 Guardar bloque
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {modalCopiarBloque && bloqueCopiar && (
+                <div
+                    className="plantillas-clausulas__modal-overlay"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) {
+                            setModalCopiarBloque(false);
+                        }
+                    }}
+                >
+                    <div className="plantillas-clausulas__modal plantillas-clausulas__modal--copy">
+                        <h4>Copiar bloque a otras plantillas</h4>
+
+                        <p> Selecciona una o varias plantillas donde deseas agregar: </p>
+
+                        <div className="plantillas-clausulas__copy-list">
+                            {plantillas
+                                .filter((plantilla) => plantilla.id !== plantillaActual?.id)
+                                .map((plantilla) => {
+                                    const seleccionado = plantillasDestino.includes(plantilla.id);
+
+                                    const yaExiste = plantilla.bloques.some(
+                                        (bloque) => bloque.titulo.trim().toLowerCase() === bloqueCopiar.titulo.trim().toLowerCase() &&
+                                            bloque.contenido.trim() === bloqueCopiar.contenido.trim()
+                                    );
+
+                                    return (
+                                        <label key={plantilla.id} className={`plantillas-clausulas__copy-option ${seleccionado ? "is-selected" : ""} ${yaExiste ? "is-existing" : ""}`} >
+                                            <input
+                                                type="checkbox"
+                                                checked={seleccionado}
+                                                disabled={yaExiste}
+                                                onChange={() => cambiarPlantillaDestino(plantilla.id)}
+                                            />
+
+                                            <span>
+                                                <strong>{plantilla.nombre}</strong>
+                                                <small>
+                                                    {yaExiste ? "Este bloque ya existe" : `${plantilla.bloques.length} bloques`}
+                                                </small>
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                        </div>
+
+                        {!plantillas.some((plantilla) => plantilla.id !== plantillaActual?.id) && (
+                            <div className="plantillas-clausulas__empty">
+                                No hay otras plantillas disponibles.
+                                Crea otra plantilla para poder copiar este bloque.
+                            </div>
+                        )}
+
+                        <div className="plantillas-clausulas__modal-actions">
+                            <button type="button" onClick={() => setModalCopiarBloque(false)}  >
+                                Cancelar
+                            </button>
+
+                            <button type="button" onClick={confirmarCopiarBloque} disabled={!plantillasDestino.length || guardando} >
+                                Copiar bloque
+                                {plantillasDestino.length > 0 ? ` (${plantillasDestino.length})` : ""}
                             </button>
                         </div>
                     </div>

@@ -30,33 +30,47 @@ export default function PasoNotas({ form, cambiar, datos }) {
     const [nuevoBloque, setNuevoBloque] = useState({ titulo: "", contenido: "", });
     const plantillas = datos?.configuracion?.plantillas_clausulas || [];
     const bloques = form.bloques_clausulas || [];
+    const [modalCambiarPlantilla, setModalCambiarPlantilla] = useState(false);
+    const [plantillaPendiente, setPlantillaPendiente] = useState(null);
 
     const seleccionarPlantilla = (plantillaId) => {
         if (plantillaId === form.plantilla_clausulas_id) return;
 
-        if (bloques.length > 0 && !window.confirm("Cambiar de plantilla reemplazará los bloques actuales de esta cotización. ¿Deseas continuar?")) {
+        if (bloques.length > 0) {
+            setPlantillaPendiente(plantillaId);
+            setModalCambiarPlantilla(true);
             return;
         }
 
+        aplicarPlantilla(plantillaId);
+    };
+
+    const aplicarPlantilla = (plantillaId) => {
         const plantilla = plantillas.find((item) => item.id === plantillaId);
 
-        const nuevosBloques = plantilla
-            ? [...(plantilla.bloques || [])]
-                .sort((a, b) => Number(a.orden) - Number(b.orden))
-                .map((bloque, index) => ({
-                    id: nuevoId(),
-                    titulo: bloque.titulo,
-                    contenido: bloque.contenido,
-                    orden: index,
-                    activo: true,
-                    origen: "plantilla",
-                }))
+        const nuevosBloques = plantilla ? [...(plantilla.bloques || [])]
+            .sort((a, b) => Number(a.orden) - Number(b.orden))
+            .map((bloque, index) => ({
+                id: nuevoId(),
+                titulo: bloque.titulo,
+                contenido: bloque.contenido,
+                orden: index,
+                activo: true,
+                origen: "plantilla",
+            }))
             : [];
 
         cambiar("plantilla_clausulas_id", plantillaId);
         cambiar("bloques_clausulas", nuevosBloques);
         setBloqueEditando(null);
         setMostrarNuevoBloque(false);
+        setModalCambiarPlantilla(false);
+        setPlantillaPendiente(null);
+    };
+
+    const cancelarCambioPlantilla = () => {
+        setModalCambiarPlantilla(false);
+        setPlantillaPendiente(null);
     };
 
     const actualizarBloque = (id, campo, valor) => {
@@ -66,19 +80,15 @@ export default function PasoNotas({ form, cambiar, datos }) {
     const moverBloque = (index, direccion) => {
         const destino = index + direccion;
         if (destino < 0 || destino >= bloques.length) return;
-
         const nuevos = [...bloques];
         [nuevos[index], nuevos[destino]] = [nuevos[destino], nuevos[index],];
-
         cambiar("bloques_clausulas", nuevos.map((bloque, i) => ({ ...bloque, orden: i, })));
     };
 
     const eliminarBloque = (id) => {
-        cambiar(
-            "bloques_clausulas",
-            bloques
-                .filter((bloque) => bloque.id !== id)
-                .map((bloque, index) => ({ ...bloque, orden: index, }))
+        cambiar("bloques_clausulas", bloques
+            .filter((bloque) => bloque.id !== id)
+            .map((bloque, index) => ({ ...bloque, orden: index, }))
         );
 
         if (bloqueEditando === id) {
@@ -89,7 +99,6 @@ export default function PasoNotas({ form, cambiar, datos }) {
     const agregarBloque = () => {
         const titulo = nuevoBloque.titulo.trim();
         const contenido = nuevoBloque.contenido.trim();
-
         if (!titulo || !contenido) return;
 
         cambiar("bloques_clausulas", [
@@ -117,9 +126,7 @@ export default function PasoNotas({ form, cambiar, datos }) {
 
                 <div>
                     <h3>Cláusulas y condiciones</h3>
-                    <p>
-                        Personaliza la información adicional que recibirá tu cliente.
-                    </p>
+                    <p> Personaliza la información adicional que recibirá tu cliente. </p>
                 </div>
             </div>
 
@@ -135,15 +142,9 @@ export default function PasoNotas({ form, cambiar, datos }) {
                 </select>
             </Campo>
 
-
-
             <div className="cotizacion-modal__clauses-summary">
-                <span>
-                    {activos} de {bloques.length} bloques incluidos
-                </span>
-                <span>
-                    {bloques.length} en total
-                </span>
+                <span> {activos} de {bloques.length} bloques incluidos </span>
+                <span> {bloques.length} en total </span>
             </div>
 
             {bloques.length > 0 ? (
@@ -264,8 +265,6 @@ export default function PasoNotas({ form, cambiar, datos }) {
                 </button>
             )}
 
-
-
             <div className="cotizacion-modal__info">
                 <strong>Personaliza las condiciones de esta cotización</strong>
                 <p>
@@ -274,6 +273,44 @@ export default function PasoNotas({ form, cambiar, datos }) {
                     cambios modificará tus plantillas guardadas.
                 </p>
             </div>
+
+            {modalCambiarPlantilla && (
+                <div className="cotizacion-modal__confirmation-overlay"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) {
+                            cancelarCambioPlantilla();
+                        }
+                    }}
+                >
+                    <div className="cotizacion-modal__confirmation" role="dialog" aria-modal="true" aria-labelledby="titulo-cambiar-plantilla" >
+                        <div className="cotizacion-modal__confirmation-icon">
+                            !
+                        </div>
+
+                        <h4 id="titulo-cambiar-plantilla">
+                            ¿Cambiar plantilla?
+                        </h4>
+
+                        <p>
+                            Al seleccionar otra plantilla, se reemplazarán todos los
+                            bloques actuales de esta cotización, incluyendo los bloques
+                            personalizados que hayas agregado.
+                        </p>
+
+                        <p> Esta acción no modificará tus plantillas guardadas. </p>
+
+                        <div className="cotizacion-modal__confirmation-actions">
+                            <button type="button" onClick={cancelarCambioPlantilla} >
+                                Cancelar
+                            </button>
+
+                            <button type="button" onClick={() => aplicarPlantilla(plantillaPendiente)}  >
+                                Cambiar plantilla
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

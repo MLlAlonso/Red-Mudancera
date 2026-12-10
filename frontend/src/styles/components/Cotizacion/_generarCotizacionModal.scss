@@ -744,67 +744,6 @@
         }
     }
 
-    @media (max-width: 650px) {
-        width: calc(100vw - 16px);
-        max-height: calc(100vh - 16px);
-        border-radius: 12px;
-
-        &__header {
-            padding: 14px;
-        }
-
-        &__progress {
-            padding: 16px 18px;
-        }
-
-        &__progress-info {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        &__content {
-            padding: 14px;
-        }
-
-        &__error {
-            margin-inline: 14px;
-        }
-
-        &__grid--three {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
-        }
-
-        &__insurance {
-            grid-template-columns: 1fr;
-        }
-
-        &__maneuver {
-            margin-bottom: 0px;
-
-            input {
-                font-size: 16px;
-            }
-        }
-
-        &__footer {
-            padding: 14px 16px;
-        }
-
-        &__button {
-            flex: 1;
-            padding-inline: 10px;
-        }
-    }
-
-    @media (max-width: 400px) {
-        &__grid--three {
-            grid-template-columns: 1fr;
-            gap: 0;
-        }
-    }
-}
 
 
 
@@ -813,7 +752,6 @@
 
 
 
-.cotizacion-modal {
     &__clauses-summary {
         display: flex;
         justify-content: space-between;
@@ -960,7 +898,135 @@
         }
     }
 
-    @media (max-width: 600px) {
+    &__confirmation-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(4px);
+    }
+
+    &__confirmation {
+        width: 100%;
+        max-width: 430px;
+        padding: 28px;
+        border-radius: 16px;
+        background: $background;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        animation: cotizacionModalEntrada 0.2s ease;
+
+        h4 {
+            margin: 14px 0 10px;
+            color: $text;
+            font-family: $font-title;
+            font-size: 1.25rem;
+        }
+
+        p {
+            margin: 0 0 12px;
+            color: $text-muted;
+            font-family: $font-text;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+    }
+
+    &__confirmation-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba($primary, 0.12);
+        color: $primary;
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+
+    &__confirmation-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &:first-child {
+                background: transparent;
+                color: $text-muted;
+            }
+
+            &:last-child {
+                background: $primary;
+                color: white;
+            }
+        }
+    }
+
+    @media (max-width: 650px) {
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        border-radius: 12px;
+
+        &__header {
+            padding: 14px;
+        }
+
+        &__progress {
+            padding: 16px 18px;
+        }
+
+        &__progress-info {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        &__content {
+            padding: 14px;
+        }
+
+        &__error {
+            margin-inline: 14px;
+        }
+
+        &__grid--three {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+        }
+
+        &__insurance {
+            grid-template-columns: 1fr;
+        }
+
+        &__maneuver {
+            margin-bottom: 0px;
+
+            input {
+                font-size: 16px;
+            }
+        }
+
+        &__footer {
+            padding: 14px 16px;
+        }
+
+        &__button {
+            flex: 1;
+            padding-inline: 10px;
+        }
+
         &__clause-heading {
             flex-direction: column;
         }
@@ -974,5 +1040,24 @@
         &__clauses-summary {
             flex-direction: column;
         }
+    }
+
+    @media (max-width: 400px) {
+        &__grid--three {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+}
+
+@keyframes cotizacionModalEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
