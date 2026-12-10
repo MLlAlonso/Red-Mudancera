@@ -1,17 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getEmpresaToken } from "@/utils/auth";
 import { construirTextoContacto, ESTADOS, ESTADOS_LABELS, } from "@/utils/solicitudes/detalleSolicitud";
 import { buildLeadWhatsappVariables, openWhatsappTemplate, } from "@/utils/whatsapp";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import Loading from "@/components/ui/Loading";
+import ErrorState from "@/components/ui/ErrorState";
 import Button_cta from "@/components/common/Button_cta";
+import LiveViewToast from "@/components/common/LiveViewToast";
 import ComprarLeadModal from "@/components/modals/ComprarLeadModal";
 import EmpresaNotesModal from "@/components/modals/EmpresaNotesModal";
 import WhatsappMensajeSelectorModal from "@/components/modals/WhatsappMensajeSelectorModal";
-import LiveViewToast from "@/components/common/LiveViewToast";
 import GenerarReciboModal from "@/components/modals/recibos/GenerarReciboModal";
 import GenerarCotizacionModal from "@/components/modals/cotizaciones/GenerarCotizacionModal";
 import DetalleSolicitudHeader from "@/components/solicitudes/DetalleSolicitudHeader";
@@ -39,15 +41,17 @@ export default function DetalleSolicitudPage() {
     const [showCotizacionModal, setShowCotizacionModal] = useState(false);
     const [actualizandoEstado, setActualizandoEstado] = useState(false);
     const [contactoCopiado, setContactoCopiado] = useState(false);
+    const [mostrarErrorPreview, setMostrarErrorPreview] = useState(false);
+    const [intentoCarga, setIntentoCarga] = useState(0);
+    const router = useRouter();
 
     useEffect(() => {
-        if (!id) return;
+        if (!id || mostrarErrorPreview) return;
         let cancelado = false;
 
         const cargarDatos = async () => {
             setCargando(true);
             setErrorCarga("");
-
             const token = getEmpresaToken();
 
             const headers = {
@@ -66,6 +70,10 @@ export default function DetalleSolicitudPage() {
                 }
 
                 const data = await solicitudResponse.json();
+
+                if (!data?.data) {
+                    throw new Error("La solicitud no está disponible.");
+                }
 
                 if (!cancelado) {
                     setSolicitud(data.data);
@@ -98,7 +106,7 @@ export default function DetalleSolicitudPage() {
         return () => {
             cancelado = true;
         };
-    }, [id]);
+    }, [id, intentoCarga, mostrarErrorPreview]);
 
     const contactarCliente = useCallback(() => {
         if (!haComprado) {
@@ -178,15 +186,39 @@ export default function DetalleSolicitudPage() {
         }
     }, [haComprado, solicitud, fueExclusivo]);
 
-    if (cargando) {
+    const reintentarCarga = useCallback(() => {
+        setErrorCarga("");
+        setCargando(true);
+        setMostrarErrorPreview(false);
+        setIntentoCarga((actual) => actual + 1);
+    }, []);
+
+    if (mostrarErrorPreview) {
         return (
             <>
                 <Header />
 
-                <main className="detalle-solicitud detalle-solicitud--feedback">
-                    <p>Cargando información de la solicitud...</p>
+                <main>
+                    <ErrorState
+                        title="No pudimos encontrar esta solicitud"
+                        message="Parece que hubo un problema al consultar la información. Puedes intentarlo nuevamente o regresar al panel de tu empresa."
+                        retryLabel="Volver a intentar"
+                        backLabel="Regresar al dashboard"
+                        onRetry={reintentarCarga}
+                        onBack={() => router.push("/empresa/dashboard")}
+                    />
                 </main>
 
+                <Footer />
+            </>
+        );
+    }
+
+    if (cargando) {
+        return (
+            <>
+                <Header />
+                <Loading show={true} message="Preparando tu solicitud..." />
                 <Footer />
             </>
         );
@@ -197,12 +229,15 @@ export default function DetalleSolicitudPage() {
             <>
                 <Header />
 
-                <main className="detalle-solicitud detalle-solicitud--feedback">
-                    <h1>No se pudo mostrar la solicitud</h1>
-
-                    <p>
-                        {errorCarga || "La solicitud no está disponible."}
-                    </p>
+                <main>
+                    <ErrorState
+                        title="No se pudo mostrar la solicitud"
+                        message={errorCarga || "La solicitud no está disponible o ya no existe."}
+                        retryLabel="Intentar nuevamente"
+                        backLabel="Regresar al dashboard"
+                        onRetry={reintentarCarga}
+                        onBack={() => router.push("/empresa/dashboard")}
+                    />
                 </main>
 
                 <Footer />
@@ -256,7 +291,7 @@ export default function DetalleSolicitudPage() {
                         onComprar={() => setShowModal(true)}
                         onCopiarContacto={copiarContacto}
                         contactoCopiado={contactoCopiado}
-
+                        
                         correoUsuario={empresa?.email}
                     />
 

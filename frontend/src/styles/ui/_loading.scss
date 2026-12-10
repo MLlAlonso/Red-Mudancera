@@ -1,0 +1,246 @@
+@use "@/styles/utils/variables" as *;
+
+.loading-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+
+    &--overlay {
+        position: fixed;
+        inset: 0;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
+    }
+
+    &--inline {
+        position: relative;
+        width: 100%;
+        min-height: 240px;
+        padding: 24px;
+        background: transparent;
+    }
+}
+
+.loading-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(100%, 280px);
+    padding: 20px 24px 22px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 40px rgba($primary, 0.07);
+    animation: loading-appear 0.35s ease both;
+}
+
+.loading-animation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 120px;
+}
+
+.loading-package {
+    position: relative;
+    z-index: 2;
+    width: 100px;
+    height: 100px;
+    color: $primary;
+    animation: package-float 2.2s ease-in-out infinite;
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.loading-shadow {
+    position: absolute;
+    bottom: 5px;
+    width: 65px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba($primary, 0.13);
+    filter: blur(4px);
+    animation: shadow-pulse 2.2s ease-in-out infinite;
+}
+
+.loading-spark {
+    position: absolute;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $success;
+
+    &--one {
+        top: 15px;
+        left: 12px;
+        animation: spark-one 2.5s ease-in-out infinite;
+    }
+
+    &--two {
+        top: 28px;
+        right: 10px;
+        width: 5px;
+        height: 5px;
+        background: $azul_001;
+        animation: spark-two 2.2s ease-in-out infinite;
+    }
+
+    &--three {
+        right: 20px;
+        bottom: 18px;
+        width: 4px;
+        height: 4px;
+        animation: spark-three 2.7s ease-in-out infinite;
+    }
+}
+
+.loading-message {
+    margin: 0;
+    padding: 0;
+    margin-top: -20px;
+    color: $text;
+    font-family: $font-text;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.loading-progress {
+    width: 105px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: $cards;
+
+    span {
+        display: block;
+        width: 35%;
+        height: 100%;
+        border-radius: inherit;
+        background: $success;
+        animation: loading-line 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes package-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+
+    50% {
+        transform: translateY(-7px) rotate(1deg);
+    }
+}
+
+@keyframes shadow-pulse {
+    0%,
+    100% {
+        transform: scaleX(1);
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: scaleX(0.78);
+        opacity: 0.35;
+    }
+}
+
+@keyframes spark-one {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: translate(-3px, -5px) scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes spark-two {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: translate(4px, -4px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+@keyframes spark-three {
+    0%,
+    100% {
+        transform: translate(0, 0);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: translate(3px, 4px);
+        opacity: 1;
+    }
+}
+
+@keyframes loading-line {
+    0% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(300%);
+    }
+}
+
+@keyframes loading-appear {
+    from {
+        opacity: 0;
+        transform: translateY(7px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .loading-card {
+        width: min(100%, 260px);
+        padding: 22px 20px;
+    }
+
+    .loading-animation {
+        width: 125px;
+        height: 110px;
+    }
+
+    .loading-package {
+        width: 90px;
+        height: 90px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-card,
+    .loading-package,
+    .loading-shadow,
+    .loading-spark,
+    .loading-progress span {
+        animation: none !important;
+    }
+}

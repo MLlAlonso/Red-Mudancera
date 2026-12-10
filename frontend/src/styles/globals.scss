@@ -7,6 +7,10 @@
 @use "./layout/footer";
 @use "./layout/sideMenu";
 
+// UI
+@use "./ui/loading";
+@use "./ui/errorState";
+
 // Components
 @use "./components/inputs";
 @use "./components/buttons";
