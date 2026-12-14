@@ -744,14 +744,6 @@
         }
     }
 
-
-
-
-
-
-
-
-
     &__clauses-summary {
         display: flex;
         justify-content: space-between;
@@ -971,6 +963,83 @@
                 background: $primary;
                 color: white;
             }
+        }
+    }
+
+    &__client-collapse {
+        margin-bottom: 16px;
+        border-bottom: 1px solid $border;
+    }
+
+    &__client-collapse-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 2px;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+
+        >div {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        strong {
+            color: $primary;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        >div span {
+            overflow: hidden;
+            color: $text-muted;
+            font-size: 14px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &:hover {
+            background: transparent;
+        }
+    }
+
+    &__client-collapse-icon {
+        flex-shrink: 0;
+        color: $text-muted;
+        font-size: 16px;
+        line-height: 1;
+        transition: transform .2s, color .2s;
+
+        &.is-open {
+            transform: rotate(180deg);
+            color: $success;
+        }
+    }
+
+    &__client-collapse-content {
+        padding: 12px 2px 4px;
+        animation: cotizacionCollapse .2s ease;
+    }
+
+    &__client-collapse-trigger.is-open {
+        display: none;
+    }
+
+    @keyframes cotizacionCollapse {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
         }
     }
 

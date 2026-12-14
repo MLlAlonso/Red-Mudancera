@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 function Campo({ label, children, opcional = false }) {
     return (
         <div className="cotizacion-modal__field">
@@ -17,6 +19,8 @@ function Campo({ label, children, opcional = false }) {
 }
 
 export default function PasoDatosCliente({ form, cambiar }) {
+    const [mostrarDatosCliente, setMostrarDatosCliente] = useState(false);
+
     return (
         <section className="cotizacion-modal__section">
             <div className="cotizacion-modal__section-heading">
@@ -27,26 +31,42 @@ export default function PasoDatosCliente({ form, cambiar }) {
                 </div>
             </div>
 
-            <div className="cotizacion-modal__grid">
-                <Campo label="Nombre del cliente">
-                    <input value={form.nombre_cliente} onChange={(e) => cambiar("nombre_cliente", e.target.value)} required />
-                </Campo>
+            <div className="cotizacion-modal__client-collapse">
+                <button
+                    type="button"
+                    className={`cotizacion-modal__client-collapse-trigger ${mostrarDatosCliente ? "is-open" : ""}`}
+                    onClick={() => setMostrarDatosCliente((actual) => !actual)}
+                    aria-expanded={mostrarDatosCliente}
+                >
+                    <div className="cotizacion-modal__client-collapse-resume">
+                        <strong>Datos de contacto del cliente</strong>
+                        <span>
+                            {form.nombre_cliente || "Sin nombre"}
+                            {form.telefono ? ` · ${form.telefono}` : ""}
+                            {form.correo ? ` · ${form.correo}` : ""}
+                        </span>
+                    </div>
 
-                <Campo label="Teléfono">
-                    <input value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} required />
-                </Campo>
+                    <span className={`cotizacion-modal__client-collapse-icon ${mostrarDatosCliente ? "is-open" : ""}`}>
+                        ↓
+                    </span>
+                </button>
 
-                <Campo label="Correo" opcional>
-                    <input type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} />
-                </Campo>
+                {mostrarDatosCliente && (
+                    <div className="cotizacion-modal__grid cotizacion-modal__client-collapse-content">
+                        <Campo label="Nombre del cliente">
+                            <input value={form.nombre_cliente} onChange={(e) => cambiar("nombre_cliente", e.target.value)} required />
+                        </Campo>
 
-                <Campo label="Origen">
-                    <input value={form.origen} onChange={(e) => cambiar("origen", e.target.value)} required />
-                </Campo>
+                        <Campo label="Teléfono">
+                            <input value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} required />
+                        </Campo>
 
-                <Campo label="Destino">
-                    <input value={form.destino} onChange={(e) => cambiar("destino", e.target.value)} required />
-                </Campo>
+                        <Campo label="Correo" opcional>
+                            <input type="email" value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} />
+                        </Campo>
+                    </div>
+                )}
             </div>
 
             <div className="cotizacion-modal__subheading">
@@ -54,6 +74,10 @@ export default function PasoDatosCliente({ form, cambiar }) {
             </div>
 
             <div className="cotizacion-modal__grid cotizacion-modal__grid--three">
+                <Campo label="Origen">
+                    <input value={form.origen} onChange={(e) => cambiar("origen", e.target.value)} required />
+                </Campo>
+
                 <Campo label="Tipo de vivienda" opcional>
                     <input value={form.tipo_vivienda_origen} onChange={(e) => cambiar("tipo_vivienda_origen", e.target.value)} />
                 </Campo>
@@ -76,6 +100,10 @@ export default function PasoDatosCliente({ form, cambiar }) {
             </div>
 
             <div className="cotizacion-modal__grid cotizacion-modal__grid--three">
+                <Campo label="Destino">
+                    <input value={form.destino} onChange={(e) => cambiar("destino", e.target.value)} required />
+                </Campo>
+
                 <Campo label="Tipo de vivienda" opcional>
                     <input value={form.tipo_vivienda_destino} onChange={(e) => cambiar("tipo_vivienda_destino", e.target.value)} />
                 </Campo>
@@ -94,13 +122,7 @@ export default function PasoDatosCliente({ form, cambiar }) {
             </div>
 
             <div className="cotizacion-modal__grid">
-                <Campo label="Tipo de servicio" opcional>
-                    <input value={form.tipo_servicio} onChange={(e) => cambiar("tipo_servicio", e.target.value)} />
-                </Campo>
 
-                <Campo label="Distancia (km)" opcional>
-                    <input type="number" min="0" step="0.01" value={form.distancia} onChange={(e) => cambiar("distancia", e.target.value)} />
-                </Campo>
             </div>
 
             <Campo label="Tipo de mudanza">
