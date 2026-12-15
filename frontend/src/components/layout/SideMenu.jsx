@@ -132,15 +132,6 @@ export default function SideMenu({ open }) {
         </li>
 
         <li>
-          <Link href="/empresa/planes">
-            <div className="side-item">
-              <img src="/icons/suscripcion.png" />
-              <span>Mi suscripción</span>
-            </div>
-          </Link>
-        </li>
-
-        <li>
           <Link href="/empresa/perfil">
             <div className="side-item">
               <img src="/icons/cuenta.png" />
