@@ -28,6 +28,7 @@ const FORM_INICIAL = {
     inventario: "",
     inventario_actualizacion: "mantener",
     precio_mudanza: "",
+    precio_adicional_m3: "",
     seguro_tipo: "no_incluir",
     seguro_valor_declarado: "",
     seguro_porcentaje: "2",
@@ -70,6 +71,17 @@ function limpiarInventario(valor) {
     const contenedor = document.createElement("div");
     contenedor.innerHTML = valor;
     return contenedor.innerText.trim();
+}
+
+function normalizarEtiqueta(valor) {
+    if (valor === null || valor === undefined) return "";
+
+    return String(valor)
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase("es-MX")
+        .replace(/(^|\s)\p{L}/gu, (letra) => letra.toLocaleUpperCase("es-MX"));
 }
 
 export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess, }) {
@@ -119,15 +131,15 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                     correo: solicitud.email || "",
                     origen: solicitud.origen || "",
                     destino: solicitud.destino || "",
-                    tipo_vivienda_origen: solicitud.tipo_vivienda_origen || "",
-                    tipo_vivienda_destino: solicitud.tipo_vivienda_destino || "",
-                    pisos_origen: solicitud.pisos_origen || "",
-                    elevador_origen: solicitud.elevador_origen || "",
-                    acarreo_origen: solicitud.acarreo_origen || "",
-                    pisos_destino: solicitud.pisos_destino || "",
-                    elevador_destino: solicitud.elevador_destino || "",
-                    acarreo_destino: solicitud.acarreo_destino || "",
-                    tipo_servicio: solicitud.tipo_servicio || "",
+                    tipo_vivienda_origen: normalizarEtiqueta(solicitud.tipo_vivienda_origen),
+                    tipo_vivienda_destino: normalizarEtiqueta(solicitud.tipo_vivienda_destino),
+                    pisos_origen: normalizarEtiqueta(solicitud.pisos_origen),
+                    elevador_origen: normalizarEtiqueta(solicitud.elevador_origen),
+                    acarreo_origen: normalizarEtiqueta(solicitud.acarreo_origen),
+                    pisos_destino: normalizarEtiqueta(solicitud.pisos_destino),
+                    elevador_destino: normalizarEtiqueta(solicitud.elevador_destino),
+                    acarreo_destino: normalizarEtiqueta(solicitud.acarreo_destino),
+                    tipo_servicio: normalizarEtiqueta(solicitud.tipo_servicio),
                     distancia: solicitud.distancia ?? "",
                     tipo_mudanza: solicitud.tipo_mudanza === "compartida" ? "compartida" : "exclusiva",
                     inventario: limpiarInventario(solicitud.inventario),
@@ -142,23 +154,23 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
 
         cargar();
 
-        return () => {
-            activo = false;
-        };
+        return () => { activo = false; };
     }, [solicitudId]);
 
     const calculos = useMemo(() => {
         const mudanza = numero(form.precio_mudanza);
+        const precioAdicionalM3 = numero(form.precio_adicional_m3);
         const porcentaje = form.seguro_tipo === "cobrar" ? numero(form.seguro_porcentaje) : 0;
         const valorDeclarado = form.seguro_tipo === "cobrar" ? numero(form.seguro_valor_declarado) : 0;
         const seguroCalculado = numero(valorDeclarado * (porcentaje / 100));
         const seguroCobrado = form.seguro_tipo === "cobrar" ? seguroCalculado : 0;
         const totalManiobras = numero(form.maniobras.reduce((total, maniobra) => total + numero(maniobra.precio), 0));
-        const subtotal = numero(mudanza + seguroCobrado + totalManiobras);
+        const subtotal = numero(mudanza + precioAdicionalM3 + seguroCobrado + totalManiobras);
         const iva = form.aplicar_iva ? numero(subtotal * 0.16) : 0;
 
         return {
             mudanza,
+            precioAdicionalM3,
             porcentaje,
             valorDeclarado,
             seguroCalculado,
@@ -194,6 +206,11 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         if (pasoActual === 1) {
             if (form.precio_mudanza === "" || Number(form.precio_mudanza) <= 0) {
                 setError("El precio de la mudanza debe ser mayor a cero.");
+                return false;
+            }
+
+            if (form.precio_adicional_m3 !== "" && (!Number.isFinite(Number(form.precio_adicional_m3)) || Number(form.precio_adicional_m3) < 0)) {
+                setError("Ingresa un costo adicional por m³ válido.");
                 return false;
             }
 
@@ -276,6 +293,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                         orden: index,
                     })),
 
+                precio_adicional_m3: form.precio_adicional_m3 === "" ? 0 : Number(form.precio_adicional_m3),
                 aplicar_iva: Boolean(form.aplicar_iva),
             });
 

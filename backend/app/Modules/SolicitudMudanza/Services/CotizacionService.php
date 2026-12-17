@@ -68,6 +68,7 @@ class CotizacionService
         $solicitud = $this->obtenerSolicitud($empresa, $solicitudId);
         $configuracion = $this->documentosService->obtener($empresa);
         $precioMudanza = round((float) $data['precio_mudanza'], 2);
+        $precioAdicionalM3 = round((float) ($data['precio_adicional_m3'] ?? 0), 2);
 
         $maniobras = collect($data['maniobras'] ?? [])
             ->map(function ($maniobra) {
@@ -85,7 +86,7 @@ class CotizacionService
         $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) $data['seguro_porcentaje'] : 0;
         $importeSeguroCalculado = round($valorDeclarado * ($porcentajeSeguro / 100), 2);
         $seguroCobrado = $tipoSeguro === 'cobrar' ? $importeSeguroCalculado : 0;
-        $subtotal = round($precioMudanza + $seguroCobrado + $totalManiobras, 2);
+        $subtotal = round($precioMudanza + $precioAdicionalM3 + $seguroCobrado + $totalManiobras, 2);
         $aplicarIva = (bool) $data['aplicar_iva'];
         $porcentajeIva = 16;
         $importeIva = $aplicarIva  ? round($subtotal * ($porcentajeIva / 100), 2) : 0;
@@ -133,6 +134,7 @@ class CotizacionService
 
             'precios' => [
                 'precio_mudanza' => $precioMudanza,
+                'precio_adicional_m3' => $precioAdicionalM3,
                 'seguro_tipo' => $tipoSeguro,
                 'seguro_valor_declarado' => $valorDeclarado,
                 'seguro_porcentaje' => $porcentajeSeguro,

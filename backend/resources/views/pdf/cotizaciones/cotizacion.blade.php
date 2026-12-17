@@ -5,12 +5,23 @@
     <meta charset="UTF-8">
 
     @php
+        $formatoEtiqueta = function ($valor) {
+            if ($valor === null || trim((string) $valor) === '') {
+                return 'No especificado';
+            }
+
+            $texto = str_replace(['_', '-'], ' ', (string) $valor);
+            $texto = preg_replace('/\s+/', ' ', trim($texto));
+            return mb_convert_case($texto, MB_CASE_TITLE, 'UTF-8');
+        };
+
         $primary = $colores['primary'] ?? '#09233E';
         $accent = $colores['accent'] ?? '#1C8F6A';
         $background = $colores['background'] ?? '#F4F7F6';
         $text = $colores['text'] ?? '#202B35';
         $formatoPrecio = fn($valor) => '$' . number_format((float) $valor, 2) . ' MXN';
-        $tipoMudanza = ['compartida' => 'Compartida', 'exclusiva' => 'Exclusiva',][$cotizacion['servicio']['tipo_mudanza']] ?? $cotizacion['servicio']['tipo_mudanza'];
+        $fechaActual = now()->format('d/m/Y');
+        $tipoMudanza = $formatoEtiqueta($cotizacion['servicio']['tipo_mudanza'] ?? null);
         $seguroTipo = $cotizacion['precios']['seguro_tipo'] ?? 'no_incluir';
 
         $inventarioTexto = trim(strip_tags(
@@ -22,6 +33,7 @@
         ));
 
         $origen = [
+            'direccion' => $cotizacion['servicio']['origen'] ?? 'No especificado',
             'tipo_vivienda' => $cotizacion['servicio']['tipo_vivienda_origen'] ?? null,
             'pisos' => $cotizacion['servicio']['pisos_origen'] ?? null,
             'elevador' => $cotizacion['servicio']['elevador_origen'] ?? null,
@@ -29,20 +41,30 @@
         ];
 
         $destino = [
+            'direccion' => $cotizacion['servicio']['destino'] ?? 'No especificado',
             'tipo_vivienda' => $cotizacion['servicio']['tipo_vivienda_destino'] ?? null,
             'pisos' => $cotizacion['servicio']['pisos_destino'] ?? null,
             'elevador' => $cotizacion['servicio']['elevador_destino'] ?? null,
             'acarreo' => $cotizacion['servicio']['acarreo_destino'] ?? null,
         ];
 
-        $tieneDetallesOrigen = collect($origen)->contains(fn($valor) => !empty($valor));
-        $tieneDetallesDestino = collect($destino)->contains(fn($valor) => !empty($valor));
         $empresaNombre = $empresa['nombre_comercial'] ?? $empresa['nombre'] ?? 'Empresa';
+        $telefonoEmpresa = $empresa['telefono'] ?? null;
+        $correoEmpresa = $empresa['email'] ?? null;
+
+        $datosFooter = implode(
+            ' | ', array_filter([$empresaNombre, $telefonoEmpresa, $correoEmpresa,], fn($dato) => $dato !== null && trim((string) $dato) !== '')
+        );
+        $precios = $cotizacion['precios'] ?? [];
+        $maniobrasConCosto = collect($precios['maniobras'] ?? [])->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
+        $mostrarSeguro = $seguroTipo === 'cobrar' && (float) ($precios['seguro_cobrado'] ?? 0) > 0;
+        $mostrarAdicionalM3 = (float) ($precios['precio_adicional_m3'] ?? 0) > 0;
+        $mostrarIVA = (float) ($precios['importe_iva'] ?? 0) > 0;
     @endphp
 
     <style>
         @page {
-            margin: 20px;
+            margin: 94px 20px 65px 20px;
         }
 
         * {
@@ -51,175 +73,238 @@
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 14px;
+            font-size: 12px;
             color:
                 {{ $text }}
             ;
             line-height: 1.5;
+            margin: 0;
         }
 
         table {
             border-collapse: collapse;
         }
 
+        /* =========================================
+           HEADER
+        ========================================= */
+
         .header {
+            position: fixed;
+            top: -76px;
+            left: 0;
+            right: 0;
+            height: 58px;
+            padding: 8px 10px;
             background:
                 {{ $primary }}
             ;
-            color: #fff;
-            padding: 10px;
-            border-radius: 6px;
+            border-radius: 5px;
         }
 
         .header-table {
             width: 100%;
+            height: 100%;
+        }
+
+        .header-table td {
+            vertical-align: middle;
+        }
+
+        .header-logo-cell {
+            width: 25%;
         }
 
         .logo {
-            max-width: 140px;
-            max-height: 80px;
+            max-width: 120px;
+            max-height: 60px;
         }
 
-        .company-name {
-            font-size: 20px;
-            font-weight: bold;
+        .header-title-cell {
+            width: 50%;
+            text-align: center;
+            color: #ffffff;
         }
 
         .document-title {
-            text-align: right;
-            font-size: 14px;
+            font-size: 18px;
+            font-weight: bold;
         }
 
-        .document-title strong {
-            font-size: 24px;
+        .header-date-cell {
+            width: 25%;
+            text-align: right;
+            color: #ffffff;
+            font-size: 12px;
         }
+
+        .header-date-label {
+            display: block;
+            color: #d7e1e8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* =========================================
+           SECCIONES
+        ========================================= */
 
         .section {
-            margin-top: 20px;
+            margin-top: 17px;
+        }
+
+        .section:first-child {
+            margin-top: 0;
         }
 
         .section-title {
+            padding: 7px 10px;
+            margin-bottom: 9px;
             background:
                 {{ $background }}
             ;
-            border-left: 4px solid
+            border-left: 3px solid
                 {{ $accent }}
             ;
-            padding: 10px;
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 10px;
             color:
                 {{ $primary }}
             ;
-        }
-
-        .data-table {
-            width: 100%;
-        }
-
-        .data-table td {
-            width: 50%;
-            padding: 9px;
-            border-bottom: 1px solid #e5e7eb;
-            vertical-align: top;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
         }
 
         .label {
             display: block;
+            margin-bottom: 3px;
             color: #64748b;
-            font-size: 14px;
-            margin-bottom: 2px;
+            font-size: 12px;
         }
 
         .value {
-            font-weight: bold;
-            font-size: 14px;
+            display: block;
             color:
                 {{ $text }}
             ;
+            font-size: 12px;
+            font-weight: bold;
             word-wrap: break-word;
         }
 
-        .route {
-            padding: 10px;
-            background:
-                {{ $background }}
-            ;
-            border-radius: 5px;
-        }
+        /* =========================================
+           DATOS DEL CLIENTE
+        ========================================= */
 
-        .route-table {
+        .client-table {
             width: 100%;
         }
 
-        .route-city {
-            width: 45%;
-            font-size: 14px;
-            font-weight: bold;
-            vertical-align: middle;
-            word-wrap: break-word;
+        .client-table td {
+            width: 33.33%;
+            padding: 8px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
         }
 
-        .route-arrow {
-            width: 10%;
-            text-align: center;
-            color:
-                {{ $accent }}
-            ;
-            font-size: 22px;
-            font-weight: bold;
-            vertical-align: middle;
+        /* =========================================
+           ORIGEN Y DESTINO
+        ========================================= */
+
+        .locations-table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .locations-table>tbody>tr>td {
+            width: 50%;
+            padding: 0 6px;
+            vertical-align: top;
+        }
+
+        .locations-table>tbody>tr>td:first-child {
+            padding-left: 0;
+        }
+
+        .locations-table>tbody>tr>td:last-child {
+            padding-right: 0;
         }
 
         .location-card {
-            width: 100%;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
-            margin-bottom: 10px;
+            overflow: hidden;
         }
 
         .location-heading {
-            padding: 10px 12px;
+            padding: 9px 10px;
+            background:
+                {{ $primary }}
+            ;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .location-address {
+            padding: 10px;
+            min-height: 30px;
             background:
                 {{ $background }}
             ;
-            border-bottom: 1px solid #e5e7eb;
             color:
                 {{ $primary }}
             ;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: bold;
+            word-wrap: break-word;
         }
 
-        .location-content {
-            padding: 5px 8px;
-        }
-
-        .location-table {
+        .location-details {
             width: 100%;
         }
 
-        .location-table td {
+        .location-details td {
             width: 50%;
-            padding: 9px 8px;
-            vertical-align: top;
+            padding: 8px 9px;
             border-bottom: 1px solid #edf0f2;
+            vertical-align: top;
         }
 
-        .location-table tr:last-child td {
+        .location-details tr:last-child td {
             border-bottom: 0;
         }
 
-        .inventory {
-            padding: 10px;
+        /* =========================================
+           TIPO DE MUDANZA
+        ========================================= */
+
+        .service-type {
+            padding: 9px 11px;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
-            min-height: 40px;
+            background:
+                {{ $background }}
+            ;
             font-size: 12px;
-            line-height: 1.6;
-            word-wrap: break-word;
         }
+
+        .service-type-label {
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .service-type-value {
+            color:
+                {{ $primary }}
+            ;
+            font-weight: bold;
+        }
+
+        /* =========================================
+           PRESUPUESTO
+        ========================================= */
 
         .price-table {
             width: 100%;
@@ -227,7 +312,7 @@
 
         .price-table th,
         .price-table td {
-            padding: 10px 12px;
+            padding: 8px 10px;
             border-bottom: 1px solid #e5e7eb;
             font-size: 12px;
             vertical-align: middle;
@@ -246,6 +331,7 @@
 
         .price-table th:last-child,
         .price-table td:last-child {
+            width: 30%;
             text-align: right;
             white-space: nowrap;
         }
@@ -254,65 +340,58 @@
             width: 70%;
         }
 
-        .price-table td:last-child {
-            width: 30%;
+        .price-concept {
+            color:
+                {{ $text }}
+            ;
         }
 
-        .price-concept {
-            font-weight: normal;
+        .price-amount {
+            font-weight: bold;
         }
 
         .price-total {
+            margin-top: 10px;
+            padding: 12px 15px;
             background:
                 {{ $primary }}
             ;
-            color: #fff;
-            padding: 10px;
-            margin-top: 10px;
-            text-align: right;
             border-radius: 5px;
+            color: #ffffff;
+            text-align: right;
         }
 
-        .price-total span {
-            font-size: 14px;
+        .price-total-label {
+            display: block;
+            font-size: 12px;
+            letter-spacing: 0.5px;
         }
 
         .price-total strong {
             display: block;
-            font-size: 26px;
-            margin-top: 3px;
+            margin-top: 2px;
+            font-size: 22px;
         }
 
-        .insurance-note {
-            margin-top: 10px;
-            padding: 10px;
-            background:
-                {{ $background }}
-            ;
-            border-radius: 5px;
-            font-size: 14px;
-        }
+        /* =========================================
+           INVENTARIO
+        ========================================= */
 
-        .note {
-            padding: 10px;
+        .inventory {
+            padding: 11px;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
-            margin-top: 10px;
             font-size: 12px;
             line-height: 1.6;
+            word-wrap: break-word;
         }
 
-        .note strong {
-            display: block;
-            margin-bottom: 7px;
-            font-size: 14px;
-            color:
-                {{ $primary }}
-            ;
-        }
+        /* =========================================
+           CLAUSULAS
+        ========================================= */
 
         .clause {
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             font-size: 12px;
             line-height: 1.6;
             word-wrap: break-word;
@@ -320,73 +399,175 @@
 
         .clause strong {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
             color:
                 {{ $primary }}
             ;
-            font-size: 14px;
+            font-size: 12px;
         }
+
+        /* =========================================
+           FOOTER
+           LINEA 1: EMPRESA | TELEFONO | CORREO
+           LINEA 2: LEYENDA CENTRADA
+                    PAGINACION A LA DERECHA
+        ========================================= */
 
         .footer {
-            margin-top: 20px;
-            padding-top: 10px;
-            border-top: 2px solid
+            position: fixed;
+            bottom: -45px;
+            left: 0;
+            right: 0;
+            height: 43px;
+            padding-top: 3px;
+            border-top: 1px solid
                 {{ $accent }}
             ;
-            text-align: center;
             color: #64748b;
-            font-size: 14px;
-            line-height: 1.6;
+            font-size: 12px;
+            line-height: 1.3;
         }
 
-        .footer strong {
+        .footer-table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .footer-table td {
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .footer-contact-row td {
+            height: 19px;
+        }
+
+        .footer-company {
+            text-align: center;
             color:
                 {{ $primary }}
             ;
-            font-size: 14px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
-        .muted {
+        .footer-bottom-row td {
+            height: 19px;
+        }
+
+        .footer-legend {
+            text-align: center;
             color: #64748b;
             font-size: 12px;
         }
 
+        /* La paginación se dibuja desde CotizacionPdfService.
+           Esta celda reserva su espacio a la derecha. */
+        .footer-pagination-space {
+            width: 20%;
+        }
+
+        /* =========================================
+           CONTROL DE PAGINACION
+        ========================================= */
+
         .page-break-avoid {
+            page-break-inside: avoid;
+        }
+
+        .section-title,
+        .location-heading,
+        .price-total {
+            page-break-after: avoid;
+        }
+
+        .clause {
             page-break-inside: avoid;
         }
     </style>
 </head>
 
 <body>
+
+    <!-- =========================================
+         HEADER
+    ========================================== -->
+
     <div class="header">
         <table class="header-table">
             <tr>
-                <td width="55%">
+                <td class="header-logo-cell">
                     @if($logo)
                         <img src="{{ $logo }}" class="logo">
                     @else
-                        <div class="company-name">
+                        <span style="color: #ffffff; font-size: 12px; font-weight: bold;">
                             {{ $empresaNombre }}
-                        </div>
+                        </span>
                     @endif
                 </td>
 
-                <td width="45%" class="document-title">
-                    <strong>COTIZACIÓN</strong>
-                    <br>
-                    {{ $cotizacion['fecha'] }}
+                <td class="header-title-cell">
+                    <span class="document-title">
+                        Cotización de mudanza
+                    </span>
+                </td>
+
+                <td class="header-date-cell">
+                    <span class="header-date-label">
+                        Fecha de emisión
+                    </span>
+
+                    {{ $fechaActual }}
                 </td>
             </tr>
         </table>
     </div>
 
-    <div class="section">
-        <div class="section-title">DATOS DEL CLIENTE</div>
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
 
-        <table class="data-table">
+    <div class="footer">
+        <table class="footer-table">
+
+            <!-- PRIMERA LINEA: DATOS DE EMPRESA -->
+
+            <tr class="footer-contact-row">
+                <td colspan="3" class="footer-company">
+                    {{ $datosFooter }}
+                </td>
+            </tr>
+
+            <!-- SEGUNDA LINEA: LEYENDA Y PAGINACION -->
+
+            <tr class="footer-bottom-row">
+                <td colspan="2" class="footer-legend">
+                    Cotización generada con Mudanza Fácil
+                </td>
+
+                <td class="footer-pagination-space">
+                    &nbsp;
+                </td>
+            </tr>
+
+        </table>
+    </div>
+
+    <!-- =========================================
+         DATOS DEL CLIENTE
+    ========================================== -->
+
+    <div class="section">
+        <div class="section-title">
+            Datos del cliente
+        </div>
+
+        <table class="client-table">
             <tr>
                 <td>
                     <span class="label">Nombre del cliente</span>
+
                     <span class="value">
                         {{ $cotizacion['cliente']['nombre'] }}
                     </span>
@@ -394,198 +575,166 @@
 
                 <td>
                     <span class="label">Teléfono</span>
+
                     <span class="value">
                         {{ $cotizacion['cliente']['telefono'] }}
                     </span>
                 </td>
-            </tr>
-
-            @if(!empty($cotizacion['cliente']['correo']))
-                <tr>
-                    <td colspan="2">
-                        <span class="label">Correo electrónico</span>
-                        <span class="value">
-                            {{ $cotizacion['cliente']['correo'] }}
-                        </span>
-                    </td>
-                </tr>
-            @endif
-        </table>
-    </div>
-
-    <div class="section">
-        <div class="section-title">DETALLES DE LA MUDANZA</div>
-
-        <div class="route page-break-avoid">
-            <table class="route-table">
-                <tr>
-                    <td class="route-city">
-                        <span class="label">ORIGEN</span>
-                        {{ $cotizacion['servicio']['origen'] }}
-                    </td>
-
-                    <td class="route-arrow">→</td>
-
-                    <td class="route-city">
-                        <span class="label">DESTINO</span>
-                        {{ $cotizacion['servicio']['destino'] }}
-                    </td>
-                </tr>
-            </table>
-        </div>
-
-        <table class="data-table">
-            <tr>
-                <td>
-                    <span class="label">Tipo de mudanza</span>
-                    <span class="value">{{ $tipoMudanza }}</span>
-                </td>
 
                 <td>
-                    <span class="label">Tipo de servicio</span>
+                    <span class="label">Correo electrónico</span>
+
                     <span class="value">
-                        {{ $cotizacion['servicio']['tipo_servicio'] ?: 'No especificado' }}
-                    </span>
-                </td>
-            </tr>
-
-            <tr>
-                <td>
-                    <span class="label">Distancia</span>
-                    <span class="value">
-                        {{ $cotizacion['servicio']['distancia'] !== null
-    ? number_format((float) $cotizacion['servicio']['distancia'], 2) . ' km' : 'No especificada' }}
-                    </span>
-                </td>
-
-                <td>
-                    <span class="label">Contacto</span>
-                    <span class="value">
-                        {{ $cotizacion['cliente']['telefono'] }}
+                        {{ $cotizacion['cliente']['correo'] ?: 'No especificado' }}
                     </span>
                 </td>
             </tr>
         </table>
     </div>
 
-    <div class="section">
-        <div class="location-card page-break-avoid">
-            <div class="location-heading">
-                ORIGEN
-            </div>
+    <!-- =========================================
+         ORIGEN Y DESTINO
+    ========================================== -->
+    <div class="section page-break-avoid">
+        <table class="locations-table">
+            <tbody>
+                <tr>
 
-            <div class="location-content">
-                <table class="location-table">
-                    <tr>
-                        <td>
-                            <span class="label">Dirección de origen</span>
-                            <span class="value">
-                                {{ $cotizacion['servicio']['origen'] }}
-                            </span>
-                        </td>
+                    <!-- ORIGEN -->
 
-                        <td>
-                            <span class="label">Tipo de vivienda</span>
-                            <span class="value">
-                                {{ $origen['tipo_vivienda'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
+                    <td>
+                        <div class="location-card">
 
-                    <tr>
-                        <td>
-                            <span class="label">Pisos</span>
-                            <span class="value">
-                                {{ $origen['pisos'] ?: 'No especificado' }}
-                            </span>
-                        </td>
+                            <div class="location-heading">
+                                Origen
+                            </div>
 
-                        <td>
-                            <span class="label">Elevador</span>
-                            <span class="value">
-                                {{ $origen['elevador'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
+                            <div class="location-address">
+                                {{ $origen['direccion'] }}
+                            </div>
 
-                    <tr>
-                        <td colspan="2">
-                            <span class="label">Acarreo</span>
-                            <span class="value">
-                                {{ $origen['acarreo'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
-                </table>
-            </div>
+                            <table class="location-details">
+                                <tr>
+                                    <td>
+                                        <span class="label">Tipo de vivienda</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($origen['tipo_vivienda']) }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="label">Pisos</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($origen['pisos']) }}
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <span class="label">Elevador</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($origen['elevador']) }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="label">Acarreo</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($origen['acarreo']) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+
+                    <!-- DESTINO -->
+
+                    <td>
+                        <div class="location-card">
+
+                            <div class="location-heading">
+                                Destino
+                            </div>
+
+                            <div class="location-address">
+                                {{ $destino['direccion'] }}
+                            </div>
+
+                            <table class="location-details">
+                                <tr>
+                                    <td>
+                                        <span class="label">Tipo de vivienda</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($destino['tipo_vivienda']) }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="label">Pisos</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($destino['pisos']) }}
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <span class="label">Elevador</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($destino['elevador']) }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="label">Acarreo</span>
+
+                                        <span class="value">
+                                            {{ $formatoEtiqueta($destino['acarreo']) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- =========================================
+         TIPO DE MUDANZA
+    ========================================== -->
+
+    <div class="section page-break-avoid">
+        <div class="service-type">
+            <span class="service-type-label">
+                Tipo de mudanza:
+            </span>
+
+            <span class="service-type-value">
+                {{ $tipoMudanza }}
+            </span>
         </div>
     </div>
 
-    <div class="section">
-        <div class="location-card page-break-avoid">
-            <div class="location-heading">
-                DESTINO
-            </div>
-
-            <div class="location-content">
-                <table class="location-table">
-                    <tr>
-                        <td>
-                            <span class="label">Dirección de destino</span>
-                            <span class="value">
-                                {{ $cotizacion['servicio']['destino'] }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="label">Tipo de vivienda</span>
-                            <span class="value">
-                                {{ $destino['tipo_vivienda'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <span class="label">Pisos</span>
-                            <span class="value">
-                                {{ $destino['pisos'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="label">Elevador</span>
-                            <span class="value">
-                                {{ $destino['elevador'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td colspan="2">
-                            <span class="label">Acarreo</span>
-                            <span class="value">
-                                {{ $destino['acarreo'] ?: 'No especificado' }}
-                            </span>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    @if($inventarioTexto !== '')
-        <div class="section">
-            <div class="section-title">INVENTARIO</div>
-
-            <div class="inventory">
-                {!! nl2br(e($inventarioTexto)) !!}
-            </div>
-        </div>
-    @endif
+    <!-- =========================================
+         PRESUPUESTO
+    ========================================== -->
 
     <div class="section">
-        <div class="section-title">DESGLOSE DE LA COTIZACIÓN</div>
+        <div class="section-title">
+            Presupuesto del servicio
+        </div>
 
         <table class="price-table">
             <thead>
@@ -596,120 +745,117 @@
             </thead>
 
             <tbody>
-                <tr>
-                    <td class="price-concept">
-                        Servicio de mudanza
-                    </td>
 
-                    <td>
-                        {{ $formatoPrecio($cotizacion['precios']['precio_mudanza']) }}
-                    </td>
-                </tr>
-
-                @if($seguroTipo === 'cobrar')
+                @if((float) ($precios['precio_mudanza'] ?? 0) > 0)
                     <tr>
                         <td class="price-concept">
-                            Seguro ({{ number_format((float) $cotizacion['precios']['seguro_porcentaje'], 2) }}%)
-                            <br>
-                            <span class="muted">
-                                Valor declarado: {{ $formatoPrecio($cotizacion['precios']['seguro_valor_declarado']) }}
-                            </span>
+                            Servicio de mudanza
                         </td>
 
-                        <td>
-                            {{ $formatoPrecio($cotizacion['precios']['seguro_cobrado']) }}
-                        </td>
-                    </tr>
-
-                @elseif($seguroTipo === 'incluir_sin_costo')
-                    <tr>
-                        <td class="price-concept">
-                            Seguro incluido como cortesía
-                        </td>
-
-                        <td>
-                            Sin costo
+                        <td class="price-amount">
+                            {{ $formatoPrecio($precios['precio_mudanza']) }}
                         </td>
                     </tr>
                 @endif
 
-                @foreach($cotizacion['precios']['maniobras'] as $maniobra)
+                @if($mostrarAdicionalM3)
+                    <tr>
+                        <td class="price-concept">
+                            Costo adicional por m³
+                        </td>
+
+                        <td class="price-amount">
+                            {{ $formatoPrecio($precios['precio_adicional_m3']) }}
+                        </td>
+                    </tr>
+                @endif
+
+                @if($mostrarSeguro)
+                    <tr>
+                        <td class="price-concept">
+                            Seguro ({{ number_format((float) $precios['seguro_porcentaje'], 2) }}%)
+
+                            <br>
+
+                            Valor declarado:
+                            {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
+                        </td>
+
+                        <td class="price-amount">
+                            {{ $formatoPrecio($precios['seguro_cobrado']) }}
+                        </td>
+                    </tr>
+                @endif
+
+                @foreach($maniobrasConCosto as $maniobra)
                     <tr>
                         <td class="price-concept">
                             {{ $maniobra['descripcion'] }}
                         </td>
 
-                        <td>
+                        <td class="price-amount">
                             {{ $formatoPrecio($maniobra['precio']) }}
                         </td>
                     </tr>
                 @endforeach
 
-                <tr>
-                    <td>
-                        <strong>Subtotal</strong>
-                    </td>
+                @if($mostrarIVA)
+                    <tr>
+                        <td class="price-concept">
+                            IVA ({{ $precios['porcentaje_iva'] }}%)
+                        </td>
 
-                    <td>
-                        <strong>
-                            {{ $formatoPrecio($cotizacion['precios']['subtotal']) }}
-                        </strong>
-                    </td>
-                </tr>
+                        <td class="price-amount">
+                            {{ $formatoPrecio($precios['importe_iva']) }}
+                        </td>
+                    </tr>
+                @endif
 
-                <tr>
-                    <td>
-                        IVA
-                        ({{ $cotizacion['precios']['porcentaje_iva'] }}%)
-
-                        @if(!$cotizacion['precios']['aplicar_iva'])
-                            <span class="muted">No aplicado</span>
-                        @endif
-                    </td>
-
-                    <td>
-                        {{ $formatoPrecio($cotizacion['precios']['importe_iva']) }}
-                    </td>
-                </tr>
             </tbody>
         </table>
 
         <div class="price-total page-break-avoid">
-            <span>TOTAL DE LA COTIZACIÓN</span>
+            <span class="price-total-label">
+                Total de la cotización
+            </span>
 
             <strong>
-                {{ $formatoPrecio($cotizacion['precios']['total']) }}
+                {{ $formatoPrecio($precios['total'] ?? 0) }}
             </strong>
         </div>
     </div>
 
-    @if($cotizacion['nota']['titulo'] || $cotizacion['nota']['texto'])
+    <!-- =========================================
+         INVENTARIO
+    ========================================== -->
+
+    @if($inventarioTexto !== '')
         <div class="section">
-            <div class="section-title">NOTAS DE ESTA COTIZACIÓN</div>
+            <div class="section-title">
+                Inventario
+            </div>
 
-            <div class="note">
-                @if($cotizacion['nota']['titulo'])
-                    <strong>
-                        {{ $cotizacion['nota']['titulo'] }}
-                    </strong>
-                @endif
-
-                @if($cotizacion['nota']['texto'])
-                    <div>
-                        {!! nl2br(e($cotizacion['nota']['texto'])) !!}
-                    </div>
-                @endif
+            <div class="inventory">
+                {!! nl2br(e($inventarioTexto)) !!}
             </div>
         </div>
     @endif
 
+    <!-- =========================================
+         CLAUSULAS Y CONDICIONES
+    ========================================== -->
+
     @if(!empty($cotizacion['clausulas']))
         <div class="section">
-            <div class="section-title">CLÁUSULAS Y CONDICIONES</div>
+            <div class="section-title">
+                Cláusulas y condiciones
+            </div>
 
             @foreach($cotizacion['clausulas'] as $bloque)
                 <div class="clause page-break-avoid">
-                    <strong>{{ $bloque['titulo'] }}</strong>
+                    <strong>
+                        {{ $bloque['titulo'] }}
+                    </strong>
 
                     {!! nl2br(e($bloque['contenido'])) !!}
                 </div>
@@ -717,25 +863,6 @@
         </div>
     @endif
 
-    <div class="footer">
-        <strong>{{ $empresaNombre }}</strong>
-
-        @if(!empty($empresa['telefono']))
-            | {{ $empresa['telefono'] }}
-        @endif
-
-        @if(!empty($empresa['email']))
-            | {{ $empresa['email'] }}
-        @endif
-
-        @if(!empty($empresa['pie_pagina']))
-            <br>
-            {{ $empresa['pie_pagina'] }}
-        @endif
-
-        <br>
-        Documento generado mediante Mudanza Fácil.
-    </div>
 </body>
 
 </html>

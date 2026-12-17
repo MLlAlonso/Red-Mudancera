@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Modules\SolicitudMudanza\Services;
-
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -25,9 +24,40 @@ class CotizacionPdfService
             ]
         )->setPaper('letter', 'portrait');
 
+        $pdf->render();
+        $dompdf = $pdf->getDomPDF();
+        $canvas = $dompdf->getCanvas();
+        $fontMetrics = $dompdf->getFontMetrics();
+        $font = $fontMetrics->get_font('DejaVu Sans', 'normal');
+        $fontSize = 10;
+        $pageWidth = $canvas->get_width();
+        $pageHeight = $canvas->get_height();
+        $paginationText = 'Página {PAGE_NUM} de {PAGE_COUNT}';
+
+        $textWidth = $fontMetrics->getTextWidth(
+            $paginationText,
+            $font,
+            $fontSize
+        );
+
+        $x = $pageWidth - 4 - $textWidth;
+
+        // Misma línea vertical que la leyenda centrada del footer.
+        $y = $pageHeight - 30;
+        $paginationColor = [0.39, 0.45, 0.54];
+
+        $canvas->page_text(
+            $x,
+            $y,
+            $paginationText,
+            $font,
+            $fontSize,
+            $paginationColor
+        );
+
         return $pdf->output();
     }
-
+    
     private function imagenCloudinary(?string $url): ?string
     {
         if (!$url || !$this->esUrlCloudinaryPermitida($url)) {

@@ -154,6 +154,26 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                 <span>+</span> Agregar maniobra
             </button>
 
+            <Campo label="Costo adicional por m³" opcional>
+                <div className="cotizacion-modal__money">
+                    <span>$</span>
+
+                    <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={form.precio_adicional_m3}
+                        onChange={(e) => cambiar("precio_adicional_m3", e.target.value)}
+                        placeholder="0.00"
+                    />
+
+                    <span>MXN</span>
+                </div>
+                <small className="cotizacion-modal__helper">
+                    Tarifa aplicable en caso de exceder el volumen contratado.
+                </small>
+            </Campo>
+
             <div className="cotizacion-modal__iva">
                 <div>
                     <strong>IVA (16%)</strong>
@@ -191,20 +211,31 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                     </div>
                 )}
 
-                <div>
-                    <span>Maniobras especiales</span>
-                    <strong>{moneda(calculos.totalManiobras)}</strong>
-                </div>
+                {calculos.totalManiobras > 0 && (
+                    <div>
+                        <span>Maniobras especiales</span>
+                        <strong>{moneda(calculos.totalManiobras)}</strong>
+                    </div>
+                )}
+
+                {calculos.precioAdicionalM3 > 0 && (
+                    <div>
+                        <span>Costo adicional por m³</span>
+                        <strong>{moneda(calculos.precioAdicionalM3)}</strong>
+                    </div>
+                )}
 
                 <div>
                     <span>Subtotal</span>
                     <strong>{moneda(calculos.subtotal)}</strong>
                 </div>
 
-                <div>
-                    <span>IVA (16%)</span>
-                    <strong>{moneda(calculos.iva)}</strong>
-                </div>
+                {calculos.iva > 0 && (
+                    <div>
+                        <span>IVA (16%)</span>
+                        <strong>{moneda(calculos.iva)}</strong>
+                    </div>
+                )}
 
                 <div className="cotizacion-modal__total">
                     <span>Total</span>

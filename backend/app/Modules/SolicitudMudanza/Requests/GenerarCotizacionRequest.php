@@ -32,6 +32,7 @@ class GenerarCotizacionRequest extends FormRequest
             'inventario' => ['nullable', 'string', 'max:10000'],
             'inventario_actualizacion' => ['sometimes', 'in:mantener,actualizar',],
             'precio_mudanza' => ['required', 'numeric', 'gt:0', 'max:9999999999.99',],
+            'precio_adicional_m3' => [ 'nullable', 'numeric', 'min:0', 'max:9999999999.99',  ],
             'seguro_tipo' => ['required', 'in:no_incluir,cobrar,incluir_sin_costo',],
             'seguro_valor_declarado' => ['required_if:seguro_tipo,cobrar', 'nullable', 'numeric', 'gt:0', 'max:9999999999.99',],
             'seguro_porcentaje' => ['required_if:seguro_tipo,cobrar', 'nullable', 'numeric', 'min:0', 'max:100',],
