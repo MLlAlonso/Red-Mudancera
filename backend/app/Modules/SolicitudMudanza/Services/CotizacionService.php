@@ -84,12 +84,12 @@ class CotizacionService
         $tipoSeguro = $data['seguro_tipo'];
         $valorDeclarado = $tipoSeguro === 'cobrar' ? round((float) $data['seguro_valor_declarado'], 2) : 0;
         $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) $data['seguro_porcentaje'] : 0;
-        $importeSeguroCalculado = round($valorDeclarado * ($porcentajeSeguro / 100), 2);
+        $importeSeguroCalculado = round($valorDeclarado * ($porcentajeSeguro / 100),  2);
         $seguroCobrado = $tipoSeguro === 'cobrar' ? $importeSeguroCalculado : 0;
-        $subtotal = round($precioMudanza + $precioAdicionalM3 + $seguroCobrado + $totalManiobras, 2);
+        $subtotal = round($precioMudanza + $seguroCobrado + $totalManiobras, 2);
         $aplicarIva = (bool) $data['aplicar_iva'];
         $porcentajeIva = 16;
-        $importeIva = $aplicarIva  ? round($subtotal * ($porcentajeIva / 100), 2) : 0;
+        $importeIva = $aplicarIva ? round($subtotal * ($porcentajeIva / 100), 2) : 0;
         $total = round($subtotal + $importeIva, 2);
 
         $bloquesClausulas = collect($data['bloques_clausulas'] ?? [])

@@ -170,7 +170,8 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                     <span>MXN</span>
                 </div>
                 <small className="cotizacion-modal__helper">
-                    Tarifa aplicable en caso de exceder el volumen contratado.
+                    Tarifa por cada m³ excedente del volumen contratado, 
+                    se cobrará únicamente si existe excedente y no forma parte del total de la cotización.
                 </small>
             </Campo>
 
@@ -215,13 +216,6 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                     <div>
                         <span>Maniobras especiales</span>
                         <strong>{moneda(calculos.totalManiobras)}</strong>
-                    </div>
-                )}
-
-                {calculos.precioAdicionalM3 > 0 && (
-                    <div>
-                        <span>Costo adicional por m³</span>
-                        <strong>{moneda(calculos.precioAdicionalM3)}</strong>
                     </div>
                 )}
 

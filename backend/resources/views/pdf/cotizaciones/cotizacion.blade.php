@@ -53,7 +53,8 @@
         $correoEmpresa = $empresa['email'] ?? null;
 
         $datosFooter = implode(
-            ' | ', array_filter([$empresaNombre, $telefonoEmpresa, $correoEmpresa,], fn($dato) => $dato !== null && trim((string) $dato) !== '')
+            ' | ',
+            array_filter([$empresaNombre, $telefonoEmpresa, $correoEmpresa,], fn($dato) => $dato !== null && trim((string) $dato) !== '')
         );
         $precios = $cotizacion['precios'] ?? [];
         $maniobrasConCosto = collect($precios['maniobras'] ?? [])->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
@@ -64,7 +65,7 @@
 
     <style>
         @page {
-            margin: 94px 20px 65px 20px;
+            margin: 94px 25px 65px 25px;
         }
 
         * {
@@ -192,19 +193,72 @@
             word-wrap: break-word;
         }
 
-        /* =========================================
-           DATOS DEL CLIENTE
-        ========================================= */
 
-        .client-table {
+        /* =========================================
+   DATOS DEL CLIENTE Y TIPO DE SERVICIO
+========================================= */
+
+        .client-service-table {
             width: 100%;
+            table-layout: fixed;
         }
 
-        .client-table td {
-            width: 33.33%;
-            padding: 8px 10px;
-            border-bottom: 1px solid #e5e7eb;
-            vertical-align: top;
+        .client-service-table td {
+            vertical-align: middle;
+        }
+
+        .client-name-cell {
+            width: 70%;
+            padding: 12px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 5px;
+            background: #ffffff;
+        }
+
+        .client-service-cell {
+            width: 30%;
+            padding: 12px 15px;
+            background:
+                {{ $primary }}
+            ;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .client-service-label {
+            display: block;
+            margin-bottom: 2px;
+            color: #d7e1e8;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .client-service-value {
+            display: block;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .client-name-label {
+            display: block;
+            margin-bottom: 2px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .client-name-value {
+            display: block;
+            color:
+                {{ $primary }}
+            ;
+            font-size: 16px;
+            font-weight: bold;
+            word-wrap: break-word;
         }
 
         /* =========================================
@@ -277,32 +331,6 @@
         }
 
         /* =========================================
-           TIPO DE MUDANZA
-        ========================================= */
-
-        .service-type {
-            padding: 9px 11px;
-            border: 1px solid #e5e7eb;
-            border-radius: 5px;
-            background:
-                {{ $background }}
-            ;
-            font-size: 12px;
-        }
-
-        .service-type-label {
-            color: #64748b;
-            font-weight: normal;
-        }
-
-        .service-type-value {
-            color:
-                {{ $primary }}
-            ;
-            font-weight: bold;
-        }
-
-        /* =========================================
            PRESUPUESTO
         ========================================= */
 
@@ -371,6 +399,27 @@
             display: block;
             margin-top: 2px;
             font-size: 22px;
+        }
+
+        .price-additional {
+            margin-top: 7px;
+            padding: 7px 10px;
+            background:
+                {{ $background }}
+            ;
+            border-radius: 4px;
+            text-align: right;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .price-additional strong {
+            color:
+                {{ $primary }}
+            ;
+            font-size: 14px;
+            font-weight: bold;
         }
 
         /* =========================================
@@ -554,43 +603,45 @@
         </table>
     </div>
 
+
     <!-- =========================================
-         DATOS DEL CLIENTE
-    ========================================== -->
+     CLIENTE Y TIPO DE SERVICIO
+========================================== -->
 
-    <div class="section">
-        <div class="section-title">
-            Datos del cliente
-        </div>
+    <div class="section page-break-avoid">
 
-        <table class="client-table">
+        <table class="client-service-table">
             <tr>
-                <td>
-                    <span class="label">Nombre del cliente</span>
+                <!-- NOMBRE DEL CLIENTE -->
 
-                    <span class="value">
+                <td class="client-name-cell">
+                    <span class="client-name-label">
+                        Nombre del cliente
+                    </span>
+
+                    <span class="client-name-value">
                         {{ $cotizacion['cliente']['nombre'] }}
                     </span>
                 </td>
 
-                <td>
-                    <span class="label">Teléfono</span>
+                <td style="width: 10px;"></td>
 
-                    <span class="value">
-                        {{ $cotizacion['cliente']['telefono'] }}
+                <!-- TIPO DE SERVICIO -->
+
+                <td class="client-service-cell">
+                    <span class="client-service-label">
+                        Tipo de servicio
                     </span>
-                </td>
 
-                <td>
-                    <span class="label">Correo electrónico</span>
-
-                    <span class="value">
-                        {{ $cotizacion['cliente']['correo'] ?: 'No especificado' }}
+                    <span class="client-service-value">
+                        {{ $tipoMudanza }}
                     </span>
                 </td>
             </tr>
         </table>
+
     </div>
+
 
     <!-- =========================================
          ORIGEN Y DESTINO
@@ -712,22 +763,6 @@
     </div>
 
     <!-- =========================================
-         TIPO DE MUDANZA
-    ========================================== -->
-
-    <div class="section page-break-avoid">
-        <div class="service-type">
-            <span class="service-type-label">
-                Tipo de mudanza:
-            </span>
-
-            <span class="service-type-value">
-                {{ $tipoMudanza }}
-            </span>
-        </div>
-    </div>
-
-    <!-- =========================================
          PRESUPUESTO
     ========================================== -->
 
@@ -754,18 +789,6 @@
 
                         <td class="price-amount">
                             {{ $formatoPrecio($precios['precio_mudanza']) }}
-                        </td>
-                    </tr>
-                @endif
-
-                @if($mostrarAdicionalM3)
-                    <tr>
-                        <td class="price-concept">
-                            Costo adicional por m³
-                        </td>
-
-                        <td class="price-amount">
-                            {{ $formatoPrecio($precios['precio_adicional_m3']) }}
                         </td>
                     </tr>
                 @endif
@@ -824,6 +847,15 @@
             </strong>
         </div>
     </div>
+
+    @if((float) ($precios['precio_adicional_m3'] ?? 0) > 0)
+        <div class="price-additional page-break-avoid">
+            Costo adicional por metro cúbico:
+            <strong>
+                {{ $formatoPrecio($precios['precio_adicional_m3']) }}
+            </strong>
+        </div>
+    @endif
 
     <!-- =========================================
          INVENTARIO

@@ -165,8 +165,9 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         const seguroCalculado = numero(valorDeclarado * (porcentaje / 100));
         const seguroCobrado = form.seguro_tipo === "cobrar" ? seguroCalculado : 0;
         const totalManiobras = numero(form.maniobras.reduce((total, maniobra) => total + numero(maniobra.precio), 0));
-        const subtotal = numero(mudanza + precioAdicionalM3 + seguroCobrado + totalManiobras);
+        const subtotal = numero(mudanza + seguroCobrado + totalManiobras);
         const iva = form.aplicar_iva ? numero(subtotal * 0.16) : 0;
+        const total = numero(subtotal + iva);
 
         return {
             mudanza,
@@ -178,7 +179,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
             totalManiobras,
             subtotal,
             iva,
-            total: numero(subtotal + iva),
+            total,
         };
     }, [form]);
 
