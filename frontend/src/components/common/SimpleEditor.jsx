@@ -1,54 +1,124 @@
-import { useRef, useEffect } from "react";
+"use client";
 
-export default function SimpleEditor({
-    value = "",
-    onChange,
-    placeholder = "¿Qué lleva la mudanza? Escríbelo o pega la lista del cliente.",
-}) {
+import { useEffect, useRef } from "react";
+import { sanitizarHtml } from "@/utils/sanitizarHtml";
+
+export default function SimpleEditor({ value = "", onChange, placeholder = "Escribe aquí...",}) {
     const editorRef = useRef(null);
-    const lastHtml = useRef(value);
 
     useEffect(() => {
-        if (
-            editorRef.current &&
-            value !== lastHtml.current &&
-            document.activeElement !== editorRef.current
-        ) {
-            editorRef.current.innerHTML = value || "<br>";
-            lastHtml.current = value;
+        const editor = editorRef.current;
+        if (!editor) return;
+        if (document.activeElement === editor) return;
+        const contenido = sanitizarHtml(value);
+
+        if (editor.innerHTML !== contenido) {
+            editor.innerHTML = contenido;
         }
     }, [value]);
 
     const handleInput = () => {
-        const html = editorRef.current.innerHTML;
-        lastHtml.current = html;
+        const editor = editorRef.current;
+        if (!editor) return;
+        const html = editor.innerHTML === "<br>" ? "" : editor.innerHTML;
         onChange?.(html);
     };
 
-    const handleFocus = () => {
-        if (editorRef.current.innerHTML === "<br>") {
-            editorRef.current.innerHTML = "";
-        }
+    const ejecutarFormato = (comando) => {
+        const editor = editorRef.current;
+        if (!editor) return;
+        editor.focus();
+        document.execCommand(comando, false, null);
+        handleInput();
     };
 
-    const handleClick = () => {
-    const el = editorRef.current;
-    if (!el) return;
-
-    el.focus();
-
-    const range = document.createRange();
-    const sel = window.getSelection();
-
-    range.selectNodeContents(el);
-    range.collapse(false);
-
-    sel.removeAllRanges();
-    sel.addRange(range);
-};
+    const insertarLista = (tipo) => {
+        ejecutarFormato( tipo === "ordenada" ? "insertOrderedList" : "insertUnorderedList" );
+    };
 
     return (
         <div className="simple-editor">
+            <div className="simple-editor__toolbar">
+                <button
+                    type="button"
+                    title="Negrita"
+                    aria-label="Negrita"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("bold")}
+                >
+                    <strong>B</strong>
+                </button>
+
+                <button
+                    type="button"
+                    title="Cursiva"
+                    aria-label="Cursiva"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("italic")}
+                >
+                    <em>I</em>
+                </button>
+
+                <button
+                    type="button"
+                    title="Subrayado"
+                    aria-label="Subrayado"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("underline")}
+                >
+                    <span style={{ textDecoration: "underline" }}>U</span>
+                </button>
+
+                <span className="simple-editor__separator" />
+
+                <button
+                    type="button"
+                    title="Lista con viñetas"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insertarLista("desordenada")}
+                >
+                    • Lista
+                </button>
+
+                <button
+                    type="button"
+                    title="Lista numerada"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insertarLista("ordenada")}
+                >
+                    1. Lista
+                </button>
+
+                <span className="simple-editor__separator" />
+
+                <button
+                    type="button"
+                    title="Alinear a la izquierda"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("justifyLeft")}
+                >
+                    Izquierda
+                </button>
+
+                <button
+                    type="button"
+                    title="Alinear al centro"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("justifyCenter")}
+                >
+                    Centro
+                </button>
+
+                <button
+                    type="button"
+                    title="Alinear a la derecha"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => ejecutarFormato("justifyRight")}
+                >
+                    Derecha
+                </button>
+            </div>
+
             <div
                 ref={editorRef}
                 className="simple-editor__content"
@@ -58,12 +128,6 @@ export default function SimpleEditor({
                 data-placeholder={placeholder}
                 tabIndex={0}
                 onInput={handleInput}
-                onFocus={handleFocus}
-                onClick={handleClick}
-                style={{
-                    minHeight: "120px",
-                    outline: "none",
-                }}
             />
         </div>
     );

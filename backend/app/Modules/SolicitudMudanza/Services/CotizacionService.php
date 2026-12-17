@@ -98,11 +98,11 @@ class CotizacionService
             ->map(function ($bloque, $index) {
                 return [
                     'titulo' => trim($bloque['titulo']),
-                    'contenido' => trim($bloque['contenido']),
+                    'contenido' => $this->sanitizarHtmlClausula((string) ($bloque['contenido'] ?? '')),
                     'orden' => $index,
                 ];
             })
-            ->filter(fn($bloque) => $bloque['titulo'] !== '' && $bloque['contenido'] !== '')
+            ->filter(fn($bloque) => $bloque['titulo'] !== '' && trim(strip_tags($bloque['contenido'])) !== '')
             ->values()
             ->all();
 
@@ -211,5 +211,109 @@ class CotizacionService
         }
 
         return 'cotizacion-' . $base . '.pdf';
+    }
+
+    private function sanitizarHtmlClausula(string $html): string
+    {
+        if (trim($html) === '') {
+            return '';
+        }
+
+        $documento = new \DOMDocument('1.0', 'UTF-8');
+        $htmlCompleto = '<?xml encoding="UTF-8">' . '<div id="contenido-clausula">' . $html . '</div>';
+        $erroresAnteriores = libxml_use_internal_errors(true);
+        $documento->loadHTML($htmlCompleto, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($erroresAnteriores);
+        $contenedor = $documento->getElementById('contenido-clausula');
+
+        if (!$contenedor) {
+            return e(strip_tags($html));
+        }
+
+        $etiquetasPermitidas = [
+            'div',
+            'p',
+            'br',
+            'strong',
+            'b',
+            'em',
+            'i',
+            'u',
+            'span',
+            'ul',
+            'ol',
+            'li',
+        ];
+
+        $etiquetasBloqueadas = [
+            'script',
+            'style',
+            'iframe',
+            'object',
+            'embed',
+            'svg',
+            'math',
+            'form',
+            'input',
+            'textarea',
+            'button',
+            'noscript',
+        ];
+
+        $limpiarNodo = function (\DOMNode $nodo) use (&$limpiarNodo,  $etiquetasPermitidas, $etiquetasBloqueadas): string {
+            if ($nodo instanceof \DOMText) {
+                return htmlspecialchars($nodo->nodeValue ?? '', ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+            }
+
+            if (!$nodo instanceof \DOMElement) {
+                return '';
+            }
+
+            $etiqueta = strtolower($nodo->tagName);
+
+            if (in_array($etiqueta, $etiquetasBloqueadas, true)) {
+                return '';
+            }
+
+            $contenido = '';
+
+            foreach ($nodo->childNodes as $hijo) {
+                $contenido .= $limpiarNodo($hijo);
+            }
+
+            if (!in_array($etiqueta, $etiquetasPermitidas, true)) {
+                return $contenido;
+            }
+
+            $atributos = '';
+
+            if ($nodo->hasAttribute('style')) {
+                $estilo = $nodo->getAttribute('style');
+
+                if (preg_match(
+                    '/(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)/i',
+                    $estilo,
+                    $coincidencia
+                )) {
+                    $alineacion = strtolower($coincidencia[1]);
+                    $atributos = ' style="text-align: ' . $alineacion . ';"';
+                }
+            }
+
+            if ($etiqueta === 'br') {
+                return '<br>';
+            }
+
+            return '<' . $etiqueta . $atributos . '>' . $contenido . '</' . $etiqueta . '>';
+        };
+
+        $resultado = '';
+
+        foreach ($contenedor->childNodes as $nodo) {
+            $resultado .= $limpiarNodo($nodo);
+        }
+
+        return trim($resultado);
     }
 }

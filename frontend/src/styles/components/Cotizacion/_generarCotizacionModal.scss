@@ -804,7 +804,8 @@
 
         strong {
             color: $primary;
-            font-size: 14px;
+            font-size: 18px;
+            font-weight: bold;
         }
     }
 
@@ -1128,5 +1129,56 @@
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
+    }
+}
+
+.cotizacion-modal {
+    &__clause-content {
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+
+        p,
+        div {
+            margin-bottom: 8px;
+        }
+
+        ul,
+        ol {
+            padding-left: 25px;
+            margin: 8px 0;
+        }
+
+        ul {
+            list-style-type: disc;
+        }
+
+        ol {
+            list-style-type: decimal;
+        }
+
+        li {
+            margin-bottom: 4px;
+        }
+
+        strong,
+        b {
+            font-weight: 700;
+        }
+
+        em,
+        i {
+            font-style: italic;
+        }
+
+        u {
+            text-decoration: underline;
+        }
+    }
+
+    &__clause-editor,
+    &__new-clause {
+        .simple-editor {
+            width: 100%;
+        }
     }
 }

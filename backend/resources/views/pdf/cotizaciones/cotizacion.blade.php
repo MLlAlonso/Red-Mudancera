@@ -86,10 +86,6 @@
             border-collapse: collapse;
         }
 
-        /* =========================================
-           HEADER
-        ========================================= */
-
         .header {
             position: fixed;
             top: -76px;
@@ -147,10 +143,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* =========================================
-           SECCIONES
-        ========================================= */
-
         .section {
             margin-top: 17px;
         }
@@ -192,11 +184,6 @@
             font-weight: bold;
             word-wrap: break-word;
         }
-
-
-        /* =========================================
-   DATOS DEL CLIENTE Y TIPO DE SERVICIO
-========================================= */
 
         .client-service-table {
             width: 100%;
@@ -260,10 +247,6 @@
             font-weight: bold;
             word-wrap: break-word;
         }
-
-        /* =========================================
-           ORIGEN Y DESTINO
-        ========================================= */
 
         .locations-table {
             width: 100%;
@@ -329,10 +312,6 @@
         .location-details tr:last-child td {
             border-bottom: 0;
         }
-
-        /* =========================================
-           PRESUPUESTO
-        ========================================= */
 
         .price-table {
             width: 100%;
@@ -422,10 +401,6 @@
             font-weight: bold;
         }
 
-        /* =========================================
-           INVENTARIO
-        ========================================= */
-
         .inventory {
             padding: 11px;
             border: 1px solid #e5e7eb;
@@ -435,32 +410,65 @@
             word-wrap: break-word;
         }
 
-        /* =========================================
-           CLAUSULAS
-        ========================================= */
-
         .clause {
-            margin-bottom: 12px;
+            margin-bottom: 16px;
             font-size: 12px;
             line-height: 1.6;
             word-wrap: break-word;
         }
 
-        .clause strong {
+        .clause-title {
             display: block;
-            margin-bottom: 3px;
-            color:
-                {{ $primary }}
-            ;
-            font-size: 12px;
+            margin-bottom: 6px;
+            color: #000000;
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.3;
         }
 
-        /* =========================================
-           FOOTER
-           LINEA 1: EMPRESA | TELEFONO | CORREO
-           LINEA 2: LEYENDA CENTRADA
-                    PAGINACION A LA DERECHA
-        ========================================= */
+        .clause-content {
+            font-size: 12px;
+            line-height: 1.6;
+            color:
+                {{ $text }}
+            ;
+            word-wrap: break-word;
+        }
+
+        .clause-content p,
+        .clause-content div {
+            margin-top: 0;
+            margin-bottom: 6px;
+        }
+
+        .clause-content strong,
+        .clause-content b {
+            font-weight: bold;
+        }
+
+        .clause-content em,
+        .clause-content i {
+            font-style: italic;
+        }
+
+        .clause-content u {
+            text-decoration: underline;
+        }
+
+        .clause-content ul,
+        .clause-content ol {
+            margin-top: 5px;
+            margin-bottom: 7px;
+            padding-left: 22px;
+        }
+
+        .clause-content li {
+            margin-bottom: 3px;
+        }
+
+        .clause-content br {
+            line-height: 1.6;
+        }
 
         .footer {
             position: fixed;
@@ -511,15 +519,9 @@
             font-size: 12px;
         }
 
-        /* La paginación se dibuja desde CotizacionPdfService.
-           Esta celda reserva su espacio a la derecha. */
         .footer-pagination-space {
             width: 20%;
         }
-
-        /* =========================================
-           CONTROL DE PAGINACION
-        ========================================= */
 
         .page-break-avoid {
             page-break-inside: avoid;
@@ -538,11 +540,6 @@
 </head>
 
 <body>
-
-    <!-- =========================================
-         HEADER
-    ========================================== -->
-
     <div class="header">
         <table class="header-table">
             <tr>
@@ -573,22 +570,13 @@
         </table>
     </div>
 
-    <!-- =========================================
-         FOOTER
-    ========================================== -->
-
     <div class="footer">
         <table class="footer-table">
-
-            <!-- PRIMERA LINEA: DATOS DE EMPRESA -->
-
             <tr class="footer-contact-row">
                 <td colspan="3" class="footer-company">
                     {{ $datosFooter }}
                 </td>
             </tr>
-
-            <!-- SEGUNDA LINEA: LEYENDA Y PAGINACION -->
 
             <tr class="footer-bottom-row">
                 <td colspan="2" class="footer-legend">
@@ -603,17 +591,9 @@
         </table>
     </div>
 
-
-    <!-- =========================================
-     CLIENTE Y TIPO DE SERVICIO
-========================================== -->
-
     <div class="section page-break-avoid">
-
         <table class="client-service-table">
             <tr>
-                <!-- NOMBRE DEL CLIENTE -->
-
                 <td class="client-name-cell">
                     <span class="client-name-label">
                         Nombre del cliente
@@ -625,8 +605,6 @@
                 </td>
 
                 <td style="width: 10px;"></td>
-
-                <!-- TIPO DE SERVICIO -->
 
                 <td class="client-service-cell">
                     <span class="client-service-label">
@@ -642,20 +620,12 @@
 
     </div>
 
-
-    <!-- =========================================
-         ORIGEN Y DESTINO
-    ========================================== -->
     <div class="section page-break-avoid">
         <table class="locations-table">
             <tbody>
                 <tr>
-
-                    <!-- ORIGEN -->
-
                     <td>
                         <div class="location-card">
-
                             <div class="location-heading">
                                 Origen
                             </div>
@@ -704,11 +674,8 @@
                         </div>
                     </td>
 
-                    <!-- DESTINO -->
-
                     <td>
                         <div class="location-card">
-
                             <div class="location-heading">
                                 Destino
                             </div>
@@ -756,15 +723,10 @@
                             </table>
                         </div>
                     </td>
-
                 </tr>
             </tbody>
         </table>
     </div>
-
-    <!-- =========================================
-         PRESUPUESTO
-    ========================================== -->
 
     <div class="section">
         <div class="section-title">
@@ -780,7 +742,6 @@
             </thead>
 
             <tbody>
-
                 @if((float) ($precios['precio_mudanza'] ?? 0) > 0)
                     <tr>
                         <td class="price-concept">
@@ -797,9 +758,7 @@
                     <tr>
                         <td class="price-concept">
                             Seguro ({{ number_format((float) $precios['seguro_porcentaje'], 2) }}%)
-
                             <br>
-
                             Valor declarado:
                             {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
                         </td>
@@ -833,7 +792,6 @@
                         </td>
                     </tr>
                 @endif
-
             </tbody>
         </table>
 
@@ -857,10 +815,6 @@
         </div>
     @endif
 
-    <!-- =========================================
-         INVENTARIO
-    ========================================== -->
-
     @if($inventarioTexto !== '')
         <div class="section">
             <div class="section-title">
@@ -873,10 +827,6 @@
         </div>
     @endif
 
-    <!-- =========================================
-         CLAUSULAS Y CONDICIONES
-    ========================================== -->
-
     @if(!empty($cotizacion['clausulas']))
         <div class="section">
             <div class="section-title">
@@ -884,17 +834,18 @@
             </div>
 
             @foreach($cotizacion['clausulas'] as $bloque)
-                <div class="clause page-break-avoid">
-                    <strong>
+                <div class="clause">
+                    <div class="clause-title">
                         {{ $bloque['titulo'] }}
-                    </strong>
+                    </div>
 
-                    {!! nl2br(e($bloque['contenido'])) !!}
+                    <div class="clause-content">
+                        {!! $bloque['contenido'] !!}
+                    </div>
                 </div>
             @endforeach
         </div>
     @endif
-
 </body>
 
 </html>

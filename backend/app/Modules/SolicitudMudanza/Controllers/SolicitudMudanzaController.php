@@ -57,32 +57,39 @@ class SolicitudMudanzaController extends Controller
 
     public function show($id): JsonResponse
     {
-        $solicitud = SolicitudMudanza::where('estado', 'activo')
-            ->where('reportada', false)
-            ->where("es_privado", false)
-            ->findOrFail($id);
-
         $empresa = Auth::guard('empresa')->user();
-        $haComprado = false;
-        $fueExclusivo = false;
 
-        if ($empresa) {
-            $compra = LeadCompra::where('empresa_id', $empresa->id)->where('solicitud_id', $id)->first();
-
-            if ($compra) {
-                $haComprado = true;
-                $fueExclusivo = $compra->exclusivo;
-            }
+        if (!$empresa) {
+            return response()->json([
+                'message' => 'No autorizado.',
+            ], 401);
         }
+
+        $compra = LeadCompra::where('empresa_id', $empresa->id)->where('solicitud_id', $id)->first();
+        $haComprado = $compra !== null;
+        $fueExclusivo = $compra ? (bool) $compra->exclusivo : false;
+        $query = SolicitudMudanza::whereKey($id);
+
+        if (!$haComprado) {
+            $query->where('estado', 'activo')
+                ->where('reportada', false)
+                ->where('es_privado', false)
+                ->whereDate('fecha_limite_visible', '>=', now())
+                ->where('compras_count', '<', 3);
+        }
+
+        $solicitud = $query->firstOrFail();
 
         if (!$haComprado) {
             $solicitud->makeHidden(['telefono', 'email', 'nombre',]);
         }
 
+        $solicitud->setAttribute('estado_operacion', $compra?->estado_operacion ?? 'activo');
+
         return response()->json([
             'data' => $solicitud,
             'ha_comprado' => $haComprado,
-            'fue_exclusivo' => $fueExclusivo
+            'fue_exclusivo' => $fueExclusivo,
         ]);
     }
 
@@ -208,7 +215,6 @@ class SolicitudMudanzaController extends Controller
 
         return response()->json(['message' => 'Solicitud enviada correctamente.', 'folio' => $expediente->folio,]);
     }
-
 
     public function solicitarSeguroExterno(Request $request): JsonResponse
     {

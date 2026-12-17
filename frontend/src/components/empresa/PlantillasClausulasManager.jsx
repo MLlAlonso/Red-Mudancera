@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sanitizarHtml } from "@/utils/sanitizarHtml";
+import SimpleEditor from "@/components/common/SimpleEditor";
 import { empresaConfiguracionDocumentos } from "@/services/empresaConfiguracionDocumentos";
 import "@/styles/components/Empresa/_plantillasClausulasManager.scss";
 
@@ -385,7 +387,7 @@ export default function PlantillasClausulasManager() {
                                         <strong>{bloque.titulo}</strong>
                                     </div>
 
-                                    <p>{bloque.contenido}</p>
+                                    <div className="plantillas-clausulas__block-content" dangerouslySetInnerHTML={{ __html: sanitizarHtml(bloque.contenido), }} />
 
                                     <div className="plantillas-clausulas__block-actions">
                                         <button type="button" disabled={index === 0} onClick={() => moverBloque(bloque.id, -1)} >
@@ -460,12 +462,16 @@ export default function PlantillasClausulasManager() {
                         />
 
                         <label>Contenido</label>
-                        <textarea
-                            rows={7}
-                            maxLength={5000}
+
+                        <SimpleEditor
                             value={formBloque.contenido}
-                            onChange={(e) => setFormBloque((actual) => ({ ...actual, contenido: e.target.value, }))}
-                            placeholder="Escribe las condiciones..."
+                            onChange={(contenido) =>
+                                setFormBloque((actual) => ({
+                                    ...actual,
+                                    contenido,
+                                }))
+                            }
+                            placeholder="Escribe las condiciones de tu cláusula..."
                         />
 
                         <div className="plantillas-clausulas__modal-actions">

@@ -140,7 +140,7 @@ export default function DetalleSolicitudPage() {
             const estadoAnterior = solicitud.estado_operacion || solicitud.estado || "activo";
             if (nuevoEstado === estadoAnterior) return;
             setActualizandoEstado(true);
-            setSolicitud((actual) => ({ ...actual, estado_operacion: nuevoEstado, estado: nuevoEstado, }));
+            setSolicitud((actual) => ({ ...actual, estado_operacion: nuevoEstado, }));
 
             try {
                 const response = await fetch(
@@ -162,7 +162,7 @@ export default function DetalleSolicitudPage() {
                 }
             } catch (error) {
                 console.error("Error al actualizar estado del lead:", error);
-                setSolicitud((actual) => ({ ...actual, estado_operacion: estadoAnterior, estado: estadoAnterior, }));
+                setSolicitud((actual) => ({ ...actual, estado_operacion: estadoAnterior, }));
                 alert(error.message || "Error al actualizar el estado.");
             } finally {
                 setActualizandoEstado(false);
@@ -173,7 +173,7 @@ export default function DetalleSolicitudPage() {
 
     const copiarContacto = useCallback(async () => {
         if (!haComprado || !solicitud) return;
-        const estadoActual = solicitud.estado_operacion || solicitud.estado || "activo";
+        const estadoActual = solicitud.estado_operacion || "activo";
         const texto = construirTextoContacto({ solicitud, estadoActual, fueExclusivo, });
 
         try {
@@ -291,7 +291,7 @@ export default function DetalleSolicitudPage() {
                         onComprar={() => setShowModal(true)}
                         onCopiarContacto={copiarContacto}
                         contactoCopiado={contactoCopiado}
-                        
+
                         correoUsuario={empresa?.email}
                     />
 

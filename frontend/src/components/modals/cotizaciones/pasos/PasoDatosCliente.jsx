@@ -24,7 +24,7 @@ export default function PasoDatosCliente({ form, cambiar }) {
     return (
         <section className="cotizacion-modal__section">
             <div className="cotizacion-modal__section-heading">
-                <span>01</span>
+                <span>02</span>
                 <div>
                     <h3>Datos del cliente</h3>
                     <p>Información del contacto y características del servicio.</p>

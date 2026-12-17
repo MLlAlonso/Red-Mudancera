@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import SimpleEditor from "@/components/common/SimpleEditor";
+import { sanitizarHtml } from "@/utils/sanitizarHtml";
 
 function nuevoId() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -122,7 +124,7 @@ export default function PasoNotas({ form, cambiar, datos }) {
     return (
         <section className="cotizacion-modal__section">
             <div className="cotizacion-modal__section-heading">
-                <span>03</span>
+                <span>01</span>
 
                 <div>
                     <h3>Cláusulas y condiciones</h3>
@@ -176,11 +178,10 @@ export default function PasoNotas({ form, cambiar, datos }) {
                                     </Campo>
 
                                     <Campo label="Contenido">
-                                        <textarea
-                                            rows={5}
-                                            maxLength={5000}
+                                        <SimpleEditor
                                             value={bloque.contenido}
-                                            onChange={(e) => actualizarBloque(bloque.id, "contenido", e.target.value)}
+                                            onChange={(contenido) => actualizarBloque(bloque.id, "contenido", contenido)}
+                                            placeholder="Escribe las condiciones de esta cotización..."
                                         />
                                     </Campo>
 
@@ -189,9 +190,12 @@ export default function PasoNotas({ form, cambiar, datos }) {
                                     </button>
                                 </div>
                             ) : (
-                                <p className="cotizacion-modal__clause-content">
-                                    {bloque.contenido}
-                                </p>
+                                <div
+                                    className="cotizacion-modal__clause-content"
+                                    dangerouslySetInnerHTML={{
+                                        __html: sanitizarHtml(bloque.contenido),
+                                    }}
+                                />
                             )}
 
                             <div className="cotizacion-modal__clause-actions">
@@ -239,12 +243,15 @@ export default function PasoNotas({ form, cambiar, datos }) {
                     </Campo>
 
                     <Campo label="Contenido">
-                        <textarea
-                            rows={5}
-                            maxLength={5000}
+                        <SimpleEditor
                             value={nuevoBloque.contenido}
-                            onChange={(e) => setNuevoBloque((actual) => ({ ...actual, contenido: e.target.value, }))}
-                            placeholder="Escribe las condiciones..."
+                            onChange={(contenido) =>
+                                setNuevoBloque((actual) => ({
+                                    ...actual,
+                                    contenido,
+                                }))
+                            }
+                            placeholder="Escribe las condiciones de esta cotización..."
                         />
                     </Campo>
 

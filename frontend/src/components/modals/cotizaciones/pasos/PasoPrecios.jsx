@@ -33,7 +33,7 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
     return (
         <section className="cotizacion-modal__section">
             <div className="cotizacion-modal__section-heading">
-                <span>02</span>
+                <span>03</span>
                 <div>
                     <h3>Precio y cargos</h3>
                     <p>Define el precio y los conceptos adicionales.</p>
