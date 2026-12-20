@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getEmpresaToken } from "@/utils/auth";
-import "@/styles/components/_reciboColoresManager.scss";
+import SelectorColoresModal from "@/components/modals/configuracion/SelectorColoresModal";
+import "@/styles/components/Empresa/_reciboColoresManager.scss";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -11,11 +12,7 @@ const COLORES_DEFAULT = {
     accent: "#1C8F6A",
 };
 
-const esHexValido = (color) => /^#[0-9A-Fa-f]{6}$/.test(color);
-
-function ColorField({ title, description, value, onChange, error, }) {
-    const colorSeguro = esHexValido(value) ? value : "#FFFFFF";
-
+function ColorField({ title, description, value, onClick }) {
     return (
         <div className="recibo-colores__field">
             <div className="recibo-colores__field-info">
@@ -23,31 +20,20 @@ function ColorField({ title, description, value, onChange, error, }) {
                 <p>{description}</p>
             </div>
 
-            <div className="recibo-colores__picker">
-                <input type="color" value={colorSeguro} onChange={(e) => onChange(e.target.value.toUpperCase())} aria-label={`Seleccionar ${title}`} />
+            <button type="button" className="recibo-colores__selected" onClick={onClick} aria-label={`Seleccionar ${title}`} >
+                <span className="recibo-colores__selected-swatch" style={{ backgroundColor: value }} />
 
-                <div className="recibo-colores__hex">
-                    <span>#</span>
+                <span className="recibo-colores__selected-info">
+                    <strong>{value.toUpperCase()}</strong>
+                    <small>Seleccionar color</small>
+                </span>
 
-                    <input
-                        type="text"
-                        value={value.startsWith("#") ? value.slice(1) : value}
-                        maxLength={6}
-                        placeholder="09233E"
-                        onChange={(e) => {
-                            const limpio = e.target.value.replace(/[^0-9A-Fa-f]/g, "").slice(0, 6);
-                            onChange(`#${limpio.toUpperCase()}`);
-                        }}
-                        aria-label={`Código HEX de ${title}`}
-                    />
-                </div>
-            </div>
-
-            {error && (
-                <small className="recibo-colores__error">
-                    {error}
-                </small>
-            )}
+                <span className="recibo-colores__selected-icon">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" >
+                        <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                </span>
+            </button>
         </div>
     );
 }
@@ -59,6 +45,8 @@ export default function ReciboColoresManager() {
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState("");
     const [mensaje, setMensaje] = useState("");
+    const [selectorAbierto, setSelectorAbierto] = useState(false);
+    const [colorDestino, setColorDestino] = useState("primary");
     const token = () => getEmpresaToken();
 
     const obtenerColores = async () => {
@@ -113,21 +101,21 @@ export default function ReciboColoresManager() {
         return () => { activo = false; };
     }, []);
 
-    const cambiarColor = (campo, valor) => {
+    const abrirSelector = (destino) => {
+        setColorDestino(destino);
+        setSelectorAbierto(true);
+    };
+
+    const seleccionarColor = (campo, valor) => {
         setColores((actual) => ({ ...actual, [campo]: valor, }));
         setError("");
         setMensaje("");
+        setSelectorAbierto(false);
     };
 
     const guardar = async () => {
         setError("");
         setMensaje("");
-
-        if (!esHexValido(colores.primary) || !esHexValido(colores.accent)) {
-            setError("Verifica que ambos colores tengan un código HEX de 6 caracteres.");
-            return;
-        }
-
         setGuardando(true);
 
         try {
@@ -142,7 +130,8 @@ export default function ReciboColoresManager() {
                 {
                     method: "PUT",
                     headers: {
-                        Accept: "application/json", "Content-Type": "application/json",
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
                         Authorization: `Bearer ${accessToken}`,
                     },
                     body: JSON.stringify(colores),
@@ -196,7 +185,10 @@ export default function ReciboColoresManager() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "No fue posible restablecer los colores.");
+                throw new Error(
+                    data.message ||
+                    "No fue posible restablecer los colores."
+                );
             }
 
             const nuevos = {
@@ -221,6 +213,7 @@ export default function ReciboColoresManager() {
         return (
             <section className="recibo-colores configuracion__block">
                 <h2>Personalización de recibos</h2>
+
                 <p className="configuracion__copy">
                     Cargando configuración de colores...
                 </p>
@@ -244,17 +237,33 @@ export default function ReciboColoresManager() {
                 <div className="recibo-colores__fields">
                     <ColorField
                         title="Color principal"
-                        description="Se utiliza en el encabezado de tu recibo."
+                        description="Se utiliza en encabezados y elementos principales de tus documentos."
                         value={colores.primary}
-                        onChange={(value) => cambiarColor("primary", value)}
+                        onClick={() => abrirSelector("primary")}
                     />
 
                     <ColorField
                         title="Color de acento"
-                        description="Se utiliza en títulos, bordes y monto recibido."
+                        description="Se utiliza en títulos, bordes y montos destacados."
                         value={colores.accent}
-                        onChange={(value) => cambiarColor("accent", value)}
+                        onClick={() => abrirSelector("accent")}
                     />
+
+                    <div className="recibo-colores__selection-note">
+                        <span className="recibo-colores__selection-note-icon">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" >
+                                <path
+                                    d="M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 0l-7.5-13.1a2 2 0 0 0-3.4 0Z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        </span>
+
+                        <p> Puedes elegir colores diferentes o utilizar el mismo color para ambos elementos. </p>
+                    </div>
                 </div>
 
                 <div className="recibo-colores__preview">
@@ -264,7 +273,7 @@ export default function ReciboColoresManager() {
                     </div>
 
                     <div className="recibo-colores__document">
-                        <div className="recibo-colores__document-header" style={{ backgroundColor: colores.primary, }}  >
+                        <div className="recibo-colores__document-header" style={{ backgroundColor: colores.primary,  }} >
                             <div>
                                 <strong>MI EMPRESA</strong>
                                 <span>RECIBO DE PAGO</span>
@@ -274,7 +283,7 @@ export default function ReciboColoresManager() {
                         </div>
 
                         <div className="recibo-colores__document-body">
-                            <div className="recibo-colores__document-title" style={{ borderLeftColor: colores.accent, }} >
+                            <div className="recibo-colores__document-title" style={{ borderLeftColor: colores.accent, }}  >
                                 CLIENTE Y SERVICIO
                             </div>
 
@@ -283,7 +292,7 @@ export default function ReciboColoresManager() {
                                 <span>Origen — Destino</span>
                             </div>
 
-                            <div className="recibo-colores__document-title" style={{ borderLeftColor: colores.accent, }} >
+                            <div className="recibo-colores__document-title" style={{ borderLeftColor: colores.accent, }}  >
                                 INFORMACIÓN DEL PAGO
                             </div>
 
@@ -316,15 +325,24 @@ export default function ReciboColoresManager() {
                     Restablecer colores
                 </button>
 
-                <button type="button" className="configuracion__btn" onClick={guardar} disabled={guardando || !hayCambios} >
+                <button type="button"  className="configuracion__btn" onClick={guardar}  disabled={guardando || !hayCambios} >
                     {guardando ? "Guardando..." : "Guardar colores"}
                 </button>
             </div>
 
             <p className="recibo-colores__footnote">
-                Los cambios se aplicarán únicamente a los recibos que generes después de guardar esta configuración.
-                Tus documentos anteriores no se modificarán.
+                Los cambios se aplicarán únicamente a los recibos que
+                generes después de guardar esta configuración. Tus
+                documentos anteriores no se modificarán.
             </p>
+
+            <SelectorColoresModal
+                abierto={selectorAbierto}
+                destino={colorDestino}
+                colores={colores}
+                onSeleccionar={seleccionarColor}
+                onCerrar={() => setSelectorAbierto(false)}
+            />
         </section>
     );
 }

@@ -1,4 +1,4 @@
-@use "../utils/variables" as *;
+@use "../../utils/variables" as *;
 
 .recibo-colores {
     width: 100%;
@@ -7,7 +7,7 @@
     color: $text;
 
     &__header {
-        margin-bottom: 20px;
+        margin-bottom: 22px;
 
         h2,
         h3 {
@@ -15,28 +15,29 @@
             color: $title;
         }
 
-        p{
+        p {
             font-size: 14px;
+            line-height: 1.6;
         }
     }
 
     &__content {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
-        gap: 20px;
+        gap: 22px;
         align-items: start;
     }
 
     &__fields {
         display: flex;
         flex-direction: column;
-        gap: 18px;
+        gap: 16px;
         min-width: 0;
     }
 
     &__field {
         min-width: 0;
-        padding: 12px;
+        padding: 18px;
         border: 1px solid $cards;
         border-radius: 12px;
         background: #fff;
@@ -53,7 +54,7 @@
                 font-family: $font-title;
                 font-size: 16px;
                 font-weight: 700;
-                margin-bottom: 6px;
+                margin-bottom: 5px;
             }
 
             p {
@@ -65,97 +66,105 @@
         }
     }
 
-    &__picker {
+    &__selected {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 14px;
-        margin-top: 14px;
-
-        input[type="color"] {
-            appearance: none;
-            -webkit-appearance: none;
-            flex-shrink: 0;
-            width: 54px;
-            height: 48px;
-            padding: 3px;
-            border: 1px solid $secondary;
-            border-radius: 9px;
-            background: #fff;
-            cursor: pointer;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-            &::-webkit-color-swatch-wrapper {
-                padding: 0;
-            }
-
-            &::-webkit-color-swatch {
-                border: none;
-                border-radius: 6px;
-            }
-
-            &::-moz-color-swatch {
-                border: none;
-                border-radius: 6px;
-            }
-
-            &:hover {
-                border-color: $success;
-            }
-
-            &:focus-visible {
-                outline: none;
-                border-color: $success;
-                box-shadow: 0 0 0 3px rgba($success, 0.15);
-            }
-        }
-    }
-
-    &__hex {
-        display: flex;
-        align-items: center;
-        width: min(100%, 170px);
-        height: 46px;
-        border: 1px solid $secondary;
+        gap: 13px;
+        width: 100%;
+        min-height: 66px;
+        margin-top: 15px;
+        padding: 9px 12px;
+        border: 1px solid $cards;
         border-radius: 9px;
-        overflow: hidden;
         background: #fff;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
 
-        span {
-            padding-left: 10px;
-            color: $text-muted;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        input {
-            width: 100%;
-            min-width: 0;
-            height: 100%;
-            border: 0;
-            outline: 0;
-            padding: 0 10px 0 4px;
-            color: $primary;
-            font-family: monospace;
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-            background: transparent;
-        }
-
-        &:focus-within {
+        &:hover {
             border-color: $success;
-            box-shadow: 0 0 0 3px rgba($success, 0.12);
+            background: $background;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $success;
+            outline-offset: 2px;
+        }
+
+        &-swatch {
+            flex-shrink: 0;
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 7px;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+
+        &-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 0;
+
+            strong {
+                color: $title;
+                font-family: monospace;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            small {
+                color: $text-muted;
+                font-size: 12px;
+            }
+        }
+
+        &-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: $background;
+            color: $text-muted;
+
+            svg {
+                width: 19px;
+                height: 19px;
+            }
         }
     }
 
-    &__error {
-        display: block;
-        color: $error-hover;
-        font-size: 14px;
-        line-height: 1.5;
-        margin-top: 9px;
+    &__selection-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: $background;
+
+        &-icon {
+            display: flex;
+            flex-shrink: 0;
+            width: 21px;
+            height: 21px;
+            color: $text-muted;
+
+            svg {
+                width: 100%;
+                height: 100%;
+            }
+        }
+
+        p {
+            margin: 0;
+            color: $text-muted;
+            font-size: 13px;
+            line-height: 1.5;
+        }
     }
 
     &__preview {
@@ -171,13 +180,13 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
 
             span {
                 color: $text-muted;
-                font-size: 14px;
-                font-weight: 600;
-                letter-spacing: 0.5px;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.7px;
             }
 
             strong {
@@ -203,13 +212,13 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            padding: 10px;
+            padding: 14px;
             color: #fff;
 
             div {
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
+                gap: 5px;
                 min-width: 0;
             }
 
@@ -222,7 +231,7 @@
 
             span,
             small {
-                font-size: 14px;
+                font-size: 11px;
                 line-height: 1.4;
             }
 
@@ -233,7 +242,7 @@
         }
 
         &-body {
-            padding: 14px 10px;
+            padding: 16px 12px;
         }
 
         &-title {
@@ -242,7 +251,7 @@
             border-left: 4px solid;
             background: $background;
             color: $primary;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
             line-height: 1.4;
 
@@ -254,13 +263,13 @@
         &-lines {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
             padding: 7px 10px;
 
             span {
                 display: block;
                 color: $text-muted;
-                font-size: 14px;
+                font-size: 12px;
                 line-height: 1.5;
                 border-bottom: 1px solid $cards;
                 padding-bottom: 7px;
@@ -279,12 +288,12 @@
 
             span {
                 color: $text-muted;
-                font-size: 14px;
+                font-size: 11px;
             }
 
             strong {
                 font-family: $font-title;
-                font-size: 18px;
+                font-size: 19px;
                 font-weight: 800;
             }
         }
@@ -296,7 +305,7 @@
         justify-content: flex-end;
         flex-wrap: wrap;
         gap: 12px;
-        margin-top: 10px;
+        margin-top: 20px;
 
         button {
             min-height: 46px;
@@ -306,7 +315,11 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+            transition:
+                background 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                opacity 0.2s ease;
 
             &:disabled {
                 opacity: 0.5;
@@ -326,8 +339,6 @@
         }
     }
 
-    // Si el botón principal no tiene una clase propia,
-    // conserva aquí los estilos generales del botón de guardar.
     &__actions button:not(.recibo-colores__reset) {
         color: #fff;
         background: $success;
@@ -360,9 +371,9 @@
     }
 
     &__footnote {
-        margin-top: 10px;
+        margin-top: 12px;
         color: $text-muted;
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1.6;
     }
 }
@@ -371,7 +382,7 @@
     .recibo-colores {
         &__content {
             grid-template-columns: minmax(0, 1fr) minmax(260px, 0.85fr);
-            gap: 20px;
+            gap: 16px;
         }
 
         &__field,
@@ -395,12 +406,12 @@
         &__actions {
             flex-direction: column-reverse;
             align-items: stretch;
-            gap: 0px;
+            gap: 4px;
 
             button {
                 width: 100%;
                 min-height: 48px;
-                margin-top: 5px;
+                margin-top: 8px;
             }
         }
     }
@@ -411,28 +422,18 @@
 
         &__field,
         &__preview {
-            padding: 15px;
-        }
-
-        &__picker {
-            gap: 12px;
-        }
-
-        &__hex {
-            flex: 1;
-            width: auto;
-            min-width: 130px;
+            padding: 14px;
         }
 
         &__document {
             &-header {
-                padding: 14px 11px;
+                padding: 12px 10px;
                 gap: 8px;
 
                 strong,
                 span,
                 small {
-                    font-size: 14px;
+                    font-size: 11px;
                 }
             }
 
@@ -441,7 +442,7 @@
             }
 
             &-amount strong {
-                font-size: 20px;
+                font-size: 18px;
             }
         }
     }
