@@ -54,13 +54,17 @@
 
         $datosFooter = implode(
             ' | ',
-            array_filter([$empresaNombre, $telefonoEmpresa, $correoEmpresa,], fn($dato) => $dato !== null && trim((string) $dato) !== '')
+            array_filter(
+                [$empresaNombre, $telefonoEmpresa, $correoEmpresa],
+                fn($dato) => $dato !== null && trim((string) $dato) !== ''
+            )
         );
+
         $precios = $cotizacion['precios'] ?? [];
-        $maniobrasConCosto = collect($precios['maniobras'] ?? [])->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
+        $maniobrasConCosto = collect($precios['maniobras'] ?? []) ->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
         $mostrarSeguro = $seguroTipo === 'cobrar' && (float) ($precios['seguro_cobrado'] ?? 0) > 0;
-        $mostrarAdicionalM3 = (float) ($precios['precio_adicional_m3'] ?? 0) > 0;
         $mostrarIVA = (float) ($precios['importe_iva'] ?? 0) > 0;
+        $mostrarSubtotal = isset($precios['subtotal']);
     @endphp
 
     <style>
@@ -74,7 +78,7 @@
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
+            font-size: 12pt;
             color:
                 {{ $text }}
             ;
@@ -124,7 +128,7 @@
         }
 
         .document-title {
-            font-size: 18px;
+            font-size: 20pt;
             font-weight: bold;
         }
 
@@ -132,13 +136,13 @@
             width: 25%;
             text-align: right;
             color: #ffffff;
-            font-size: 12px;
+            font-size: 12pt;
         }
 
         .header-date-label {
             display: block;
             color: #d7e1e8;
-            font-size: 12px;
+            font-size: 10pt;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -163,7 +167,7 @@
             color:
                 {{ $primary }}
             ;
-            font-size: 12px;
+            font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
         }
@@ -172,7 +176,7 @@
             display: block;
             margin-bottom: 3px;
             color: #64748b;
-            font-size: 12px;
+            font-size: 12pt;
         }
 
         .value {
@@ -180,7 +184,7 @@
             color:
                 {{ $text }}
             ;
-            font-size: 12px;
+            font-size: 12pt;
             font-weight: bold;
             word-wrap: break-word;
         }
@@ -196,7 +200,7 @@
 
         .client-name-cell {
             width: 70%;
-            padding: 12px 14px;
+            padding: 5px 8px;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
             background: #ffffff;
@@ -204,8 +208,9 @@
 
         .client-service-cell {
             width: 30%;
-            padding: 12px 15px;
-            background:
+            padding: 5px 8px;
+            background: #ffffff;
+            border: 1px solid
                 {{ $primary }}
             ;
             border-radius: 5px;
@@ -214,28 +219,32 @@
 
         .client-service-label {
             display: block;
-            margin-bottom: 2px;
-            color: #d7e1e8;
-            font-size: 12px;
+            margin-bottom: 0;
+            color: #64748b;
+            font-size: 9pt;
             font-weight: bold;
+            line-height: 1.1;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
         }
 
         .client-service-value {
             display: block;
-            color: #ffffff;
-            font-size: 16px;
+            color:
+                {{ $primary }}
+            ;
+            font-size: 12pt;
             font-weight: bold;
-            line-height: 1.4;
+            line-height: 1.15;
             word-wrap: break-word;
         }
 
         .client-name-label {
             display: block;
-            margin-bottom: 2px;
+            margin-bottom: 0;
             color: #64748b;
-            font-size: 12px;
+            font-size: 9pt;
+            line-height: 1.1;
         }
 
         .client-name-value {
@@ -243,8 +252,9 @@
             color:
                 {{ $primary }}
             ;
-            font-size: 16px;
+            font-size: 14pt;
             font-weight: bold;
+            line-height: 1.15;
             word-wrap: break-word;
         }
 
@@ -255,7 +265,7 @@
 
         .locations-table>tbody>tr>td {
             width: 50%;
-            padding: 0 6px;
+            padding: 0 4px;
             vertical-align: top;
         }
 
@@ -274,26 +284,25 @@
         }
 
         .location-heading {
-            padding: 9px 10px;
-            background:
-                {{ $primary }}
-            ;
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .location-address {
-            padding: 10px;
-            min-height: 30px;
+            padding: 5px 8px;
             background:
                 {{ $background }}
             ;
             color:
                 {{ $primary }}
             ;
-            font-size: 12px;
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .location-address {
+            padding: 7px 8px;
+            min-height: 30px;
+            background: #ffffff;
+            color: #000000;
+            font-size: 13pt;
             font-weight: bold;
             word-wrap: break-word;
         }
@@ -304,7 +313,7 @@
 
         .location-details td {
             width: 50%;
-            padding: 8px 9px;
+            padding: 6px 8px;
             border-bottom: 1px solid #edf0f2;
             vertical-align: top;
         }
@@ -319,9 +328,9 @@
 
         .price-table th,
         .price-table td {
-            padding: 8px 10px;
+            padding: 7px 9px;
             border-bottom: 1px solid #e5e7eb;
-            font-size: 12px;
+            font-size: 12pt;
             vertical-align: middle;
         }
 
@@ -357,27 +366,74 @@
             font-weight: bold;
         }
 
+        .price-subtotal td {
+            background:
+                {{ $background }}
+            ;
+            color:
+                {{ $primary }}
+            ;
+            font-weight: bold;
+            border-top: 1px solid #d1d5db;
+        }
+
+        .insurance-declared-value {
+            display: block;
+            margin-top: 1px;
+            color: #64748b;
+            font-size: 9pt;
+            font-weight: normal;
+            line-height: 1.2;
+        }
+
         .price-total {
-            margin-top: 10px;
-            padding: 12px 15px;
+            margin-top: 8px;
+            padding: 9px 12px;
             background:
                 {{ $primary }}
             ;
             border-radius: 5px;
             color: #ffffff;
-            text-align: right;
+            text-align: left;
+        }
+
+        .price-total-table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .price-total-table td {
+            vertical-align: middle;
+        }
+
+        .price-total-label-cell {
+            width: 45%;
+            text-align: left;
         }
 
         .price-total-label {
             display: block;
-            font-size: 12px;
-            letter-spacing: 0.5px;
+            font-size: 14pt;
+            font-weight: bold;
+            line-height: 1.2;
         }
 
-        .price-total strong {
-            display: block;
-            margin-top: 2px;
-            font-size: 22px;
+        .price-total-amount-cell {
+            width: 55%;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .price-total-amount {
+            font-size: 26pt;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .price-total-currency {
+            font-size: 11pt;
+            font-weight: normal;
+            vertical-align: baseline;
         }
 
         .price-additional {
@@ -389,30 +445,28 @@
             border-radius: 4px;
             text-align: right;
             color: #64748b;
-            font-size: 12px;
+            font-size: 12pt;
             line-height: 1.4;
         }
 
         .price-additional strong {
-            color:
-                {{ $primary }}
-            ;
-            font-size: 14px;
+            color:#000000;
+            font-size: 14pt;
             font-weight: bold;
         }
 
         .inventory {
-            padding: 11px;
+            padding: 10px;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
-            font-size: 12px;
+            font-size: 12pt;
             line-height: 1.6;
             word-wrap: break-word;
         }
 
         .clause {
             margin-bottom: 16px;
-            font-size: 12px;
+            font-size: 12pt;
             line-height: 1.6;
             word-wrap: break-word;
         }
@@ -427,7 +481,7 @@
         }
 
         .clause-content {
-            font-size: 12px;
+            font-size: 12pt;
             line-height: 1.6;
             color:
                 {{ $text }}
@@ -481,7 +535,7 @@
                 {{ $accent }}
             ;
             color: #64748b;
-            font-size: 12px;
+            font-size: 10pt;
             line-height: 1.3;
         }
 
@@ -492,7 +546,7 @@
 
         .footer-table td {
             vertical-align: middle;
-            font-size: 12px;
+            font-size: 10pt;
         }
 
         .footer-contact-row td {
@@ -504,7 +558,7 @@
             color:
                 {{ $primary }}
             ;
-            font-size: 12px;
+            font-size: 10pt;
             font-weight: bold;
             white-space: nowrap;
         }
@@ -516,7 +570,7 @@
         .footer-legend {
             text-align: center;
             color: #64748b;
-            font-size: 12px;
+            font-size: 10pt;
         }
 
         .footer-pagination-space {
@@ -547,7 +601,7 @@
                     @if($logo)
                         <img src="{{ $logo }}" class="logo">
                     @else
-                        <span style="color: #ffffff; font-size: 12px; font-weight: bold;">
+                        <span style="color: #ffffff; font-size: 12pt; font-weight: bold;">
                             {{ $empresaNombre }}
                         </span>
                     @endif
@@ -587,7 +641,6 @@
                     &nbsp;
                 </td>
             </tr>
-
         </table>
     </div>
 
@@ -617,7 +670,6 @@
                 </td>
             </tr>
         </table>
-
     </div>
 
     <div class="section page-break-avoid">
@@ -638,7 +690,6 @@
                                 <tr>
                                     <td>
                                         <span class="label">Tipo de vivienda</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($origen['tipo_vivienda']) }}
                                         </span>
@@ -646,7 +697,6 @@
 
                                     <td>
                                         <span class="label">Pisos</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($origen['pisos']) }}
                                         </span>
@@ -656,7 +706,6 @@
                                 <tr>
                                     <td>
                                         <span class="label">Elevador</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($origen['elevador']) }}
                                         </span>
@@ -664,7 +713,6 @@
 
                                     <td>
                                         <span class="label">Acarreo</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($origen['acarreo']) }}
                                         </span>
@@ -688,7 +736,6 @@
                                 <tr>
                                     <td>
                                         <span class="label">Tipo de vivienda</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($destino['tipo_vivienda']) }}
                                         </span>
@@ -696,7 +743,6 @@
 
                                     <td>
                                         <span class="label">Pisos</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($destino['pisos']) }}
                                         </span>
@@ -706,7 +752,6 @@
                                 <tr>
                                     <td>
                                         <span class="label">Elevador</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($destino['elevador']) }}
                                         </span>
@@ -714,7 +759,6 @@
 
                                     <td>
                                         <span class="label">Acarreo</span>
-
                                         <span class="value">
                                             {{ $formatoEtiqueta($destino['acarreo']) }}
                                         </span>
@@ -758,9 +802,11 @@
                     <tr>
                         <td class="price-concept">
                             Seguro ({{ number_format((float) $precios['seguro_porcentaje'], 2) }}%)
-                            <br>
-                            Valor declarado:
-                            {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
+
+                            <span class="insurance-declared-value">
+                                Valor declarado:
+                                {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
+                            </span>
                         </td>
 
                         <td class="price-amount">
@@ -781,6 +827,18 @@
                     </tr>
                 @endforeach
 
+                @if($mostrarSubtotal)
+                    <tr class="price-subtotal">
+                        <td class="price-concept">
+                            Subtotal
+                        </td>
+
+                        <td class="price-amount">
+                            {{ $formatoPrecio($precios['subtotal']) }}
+                        </td>
+                    </tr>
+                @endif
+
                 @if($mostrarIVA)
                     <tr>
                         <td class="price-concept">
@@ -796,19 +854,32 @@
         </table>
 
         <div class="price-total page-break-avoid">
-            <span class="price-total-label">
-                Total de la cotización
-            </span>
+            <table class="price-total-table">
+                <tr>
+                    <td class="price-total-label-cell">
+                        <span class="price-total-label">
+                            Total de la cotización
+                        </span>
+                    </td>
 
-            <strong>
-                {{ $formatoPrecio($precios['total'] ?? 0) }}
-            </strong>
+                    <td class="price-total-amount-cell">
+                        <span class="price-total-amount">
+                            ${{ number_format((float) ($precios['total'] ?? 0), 2) }}
+                        </span>
+
+                        <span class="price-total-currency">
+                            MXN
+                        </span>
+                    </td>
+                </tr>
+            </table>
         </div>
     </div>
 
     @if((float) ($precios['precio_adicional_m3'] ?? 0) > 0)
         <div class="price-additional page-break-avoid">
             Costo adicional por metro cúbico:
+
             <strong>
                 {{ $formatoPrecio($precios['precio_adicional_m3']) }}
             </strong>

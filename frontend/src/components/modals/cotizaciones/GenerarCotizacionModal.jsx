@@ -42,16 +42,16 @@ const FORM_INICIAL = {
 
 const PASOS = [
     {
+        titulo: "Notas, cláusulas y condiciones",
+        descripcion: "Personaliza el contenido que aparecerá en tu cotización.",
+    },
+    {
         titulo: "Datos del cliente",
         descripcion: "Información del cliente y características del servicio.",
     },
     {
         titulo: "Precio y cargos",
         descripcion: "Define el precio y los conceptos adicionales.",
-    },
-    {
-        titulo: "Notas, cláusulas y condiciones",
-        descripcion: "Personaliza el contenido que aparecerá en tu cotización.",
     },
 ];
 
@@ -188,6 +188,19 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
         setErrores({});
 
         if (pasoActual === 0) {
+            const bloquesActivos = form.bloques_clausulas.filter(
+                (bloque) => bloque.activo
+            );
+
+            const bloqueIncompleto = bloquesActivos.some((bloque) => !bloque.titulo?.trim() || !bloque.contenido?.trim());
+
+            if (bloqueIncompleto) {
+                setError("Completa el título y contenido de todos los bloques que quieras incluir.");
+                return false;
+            }
+        }
+
+        if (pasoActual === 1) {
             if (!form.nombre_cliente.trim()) {
                 setError("Ingresa el nombre del cliente.");
                 return false;
@@ -204,13 +217,15 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
             }
         }
 
-        if (pasoActual === 1) {
+        if (pasoActual === 2) {
             if (form.precio_mudanza === "" || Number(form.precio_mudanza) <= 0) {
                 setError("El precio de la mudanza debe ser mayor a cero.");
                 return false;
             }
 
-            if (form.precio_adicional_m3 !== "" && (!Number.isFinite(Number(form.precio_adicional_m3)) || Number(form.precio_adicional_m3) < 0)) {
+            if (form.precio_adicional_m3 !== "" &&
+                (!Number.isFinite(Number(form.precio_adicional_m3)) || Number(form.precio_adicional_m3) < 0)
+            ) {
                 setError("Ingresa un costo adicional por m³ válido.");
                 return false;
             }
@@ -237,16 +252,6 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                     setError("Ingresa un precio válido para cada maniobra.");
                     return false;
                 }
-            }
-        }
-
-        if (pasoActual === 2) {
-            const bloquesActivos = form.bloques_clausulas.filter((bloque) => bloque.activo);
-            const bloqueIncompleto = bloquesActivos.some((bloque) => !bloque.titulo?.trim() || !bloque.contenido?.trim());
-
-            if (bloqueIncompleto) {
-                setError("Completa el título y contenido de todos los bloques que quieras incluir.");
-                return false;
             }
         }
 
@@ -313,13 +318,13 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
     const renderPaso = () => {
         switch (pasoActual) {
             case 0:
-                return <PasoDatosCliente {...propsPaso} />;
+                return <PasoNotas {...propsPaso} />;
 
             case 1:
-                return <PasoPrecios {...propsPaso} />;
+                return <PasoDatosCliente {...propsPaso} />;
 
             case 2:
-                return <PasoNotas {...propsPaso} />;
+                return <PasoPrecios {...propsPaso} />;
 
             default:
                 return null;
