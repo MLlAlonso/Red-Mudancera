@@ -48,7 +48,9 @@
             'acarreo' => $cotizacion['servicio']['acarreo_destino'] ?? null,
         ];
 
-        $empresaNombre = $empresa['nombre_comercial'] ?? $empresa['nombre'] ?? 'Empresa';
+        $nombreComercial = trim((string) ($empresa['nombre_comercial'] ?? ''));
+        $nombreRegistrado = trim((string) ($empresa['nombre_legal'] ?? $empresa['nombre'] ?? ''));
+        $empresaNombre = $nombreComercial !== '' ? $nombreComercial : ($nombreRegistrado !== '' ? $nombreRegistrado : 'Empresa');
         $telefonoEmpresa = $empresa['telefono'] ?? null;
         $correoEmpresa = $empresa['email'] ?? null;
 
@@ -61,8 +63,8 @@
         );
 
         $precios = $cotizacion['precios'] ?? [];
-        $maniobrasConCosto = collect($precios['maniobras'] ?? []) ->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
-        $mostrarSeguro = $seguroTipo === 'cobrar' && (float) ($precios['seguro_cobrado'] ?? 0) > 0;
+        $maniobrasConCosto = collect($precios['maniobras'] ?? [])->filter(fn($maniobra) => (float) ($maniobra['precio'] ?? 0) > 0);
+        $mostrarSeguro = in_array($seguroTipo, ['cobrar', 'incluir_sin_costo'], true) && (float) ($precios['seguro_valor_declarado'] ?? 0) > 0;
         $mostrarIVA = (float) ($precios['importe_iva'] ?? 0) > 0;
         $mostrarSubtotal = isset($precios['subtotal']);
     @endphp
@@ -82,7 +84,7 @@
             color:
                 {{ $text }}
             ;
-            line-height: 1.5;
+            line-height: 1.3;
             margin: 0;
         }
 
@@ -148,7 +150,8 @@
         }
 
         .section {
-            margin-top: 17px;
+            margin-top: 13px;
+            page-break-inside: auto;
         }
 
         .section:first-child {
@@ -156,8 +159,8 @@
         }
 
         .section-title {
-            padding: 7px 10px;
-            margin-bottom: 9px;
+            padding: 6px 10px;
+            margin-bottom: 7px;
             background:
                 {{ $background }}
             ;
@@ -170,6 +173,7 @@
             font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
+            page-break-after: avoid;
         }
 
         .label {
@@ -450,49 +454,71 @@
         }
 
         .price-additional strong {
-            color:#000000;
+            color: #000000;
             font-size: 14pt;
             font-weight: bold;
         }
 
         .inventory {
-            padding: 10px;
+            padding: 8px 10px;
             border: 1px solid #e5e7eb;
             border-radius: 5px;
             font-size: 12pt;
-            line-height: 1.6;
+            line-height: 1.3;
             word-wrap: break-word;
+            page-break-inside: auto;
+            orphans: 2;
+            widows: 2;
         }
 
         .clause {
-            margin-bottom: 16px;
+            margin-bottom: 10px;
             font-size: 12pt;
-            line-height: 1.6;
+            line-height: 1.3;
             word-wrap: break-word;
+
+            page-break-inside: auto;
+            orphans: 2;
+            widows: 2;
         }
 
         .clause-title {
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             color: #000000;
             font-size: 18px;
             font-weight: bold;
-            line-height: 1.3;
+            line-height: 1.2;
+
+            page-break-after: avoid;
         }
 
         .clause-content {
             font-size: 12pt;
-            line-height: 1.6;
+            line-height: 1.3;
             color:
                 {{ $text }}
             ;
             word-wrap: break-word;
+
+            page-break-inside: auto;
+            orphans: 2;
+            widows: 2;
         }
 
         .clause-content p,
         .clause-content div {
             margin-top: 0;
-            margin-bottom: 6px;
+            margin-bottom: 5pt;
+            line-height: 1.3;
+
+            orphans: 2;
+            widows: 2;
+        }
+
+        .clause-content p:last-child,
+        .clause-content div:last-child {
+            margin-bottom: 0;
         }
 
         .clause-content strong,
@@ -511,17 +537,19 @@
 
         .clause-content ul,
         .clause-content ol {
-            margin-top: 5px;
-            margin-bottom: 7px;
+            margin-top: 4pt;
+            margin-bottom: 5pt;
             padding-left: 22px;
+            line-height: 1.3;
         }
 
         .clause-content li {
-            margin-bottom: 3px;
+            margin-bottom: 3pt;
+            line-height: 1.3;
         }
 
         .clause-content br {
-            line-height: 1.6;
+            line-height: 1.3;
         }
 
         .footer {
@@ -583,12 +611,22 @@
 
         .section-title,
         .location-heading,
-        .price-total {
+        .price-total,
+        .clause-title {
             page-break-after: avoid;
         }
 
-        .clause {
-            page-break-inside: avoid;
+        .section,
+        .inventory,
+        .clause,
+        .clause-content {
+            page-break-inside: auto;
+        }
+
+        .clause-content,
+        .clause-content p {
+            orphans: 2;
+            widows: 2;
         }
     </style>
 </head>
@@ -801,16 +839,23 @@
                 @if($mostrarSeguro)
                     <tr>
                         <td class="price-concept">
-                            Seguro ({{ number_format((float) $precios['seguro_porcentaje'], 2) }}%)
+                            @if($seguroTipo === 'cobrar')
+                                Seguro ({{ number_format((float) $precios['seguro_porcentaje'], 2) }}%)
+                            @else
+                                Seguro incluido como cortesía
+                            @endif
 
                             <span class="insurance-declared-value">
-                                Valor declarado:
-                                {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
+                                Cantidad asegurada: {{ $formatoPrecio($precios['seguro_valor_declarado']) }}
                             </span>
                         </td>
 
                         <td class="price-amount">
-                            {{ $formatoPrecio($precios['seguro_cobrado']) }}
+                            @if($seguroTipo === 'cobrar')
+                                {{ $formatoPrecio($precios['seguro_cobrado']) }}
+                            @else
+                                Sin costo
+                            @endif
                         </td>
                     </tr>
                 @endif

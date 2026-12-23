@@ -78,9 +78,9 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                 ))}
             </div>
 
-            {form.seguro_tipo === "cobrar" && (
+            {["cobrar", "incluir_sin_costo"].includes(form.seguro_tipo) && (
                 <div className="cotizacion-modal__insurance">
-                    <Campo label="Valor declarado por el cliente (MXN)">
+                    <Campo label={form.seguro_tipo === "cobrar" ? "Valor declarado por el cliente (MXN)" : "Cantidad asegurada (MXN)"}  >
                         <div className="cotizacion-modal__money">
                             <span>$</span>
 
@@ -97,33 +97,37 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                         </div>
                     </Campo>
 
-                    <Campo label="Porcentaje cobrado">
-                        <div className="cotizacion-modal__money">
-                            <input
-                                type="number"
-                                min="0"
-                                max="100"
-                                step="0.01"
-                                value={form.seguro_porcentaje}
-                                onChange={(e) => cambiar("seguro_porcentaje", e.target.value)}
-                                placeholder="2"
-                            />
+                    {form.seguro_tipo === "cobrar" && (
+                        <>
+                            <Campo label="Porcentaje cobrado">
+                                <div className="cotizacion-modal__money">
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        value={form.seguro_porcentaje}
+                                        onChange={(e) => cambiar("seguro_porcentaje", e.target.value)}
+                                        placeholder="2"
+                                    />
 
-                            <span>%</span>
+                                    <span>%</span>
+                                </div>
+                            </Campo>
+
+                            <div className="cotizacion-modal__calculated">
+                                <span>Importe del seguro</span>
+                                <strong>{moneda(calculos.seguroCalculado)}</strong>
+                            </div>
+                        </>
+                    )}
+
+                    {form.seguro_tipo === "incluir_sin_costo" && (
+                        <div className="cotizacion-modal__insurance-note">
+                            <strong>Seguro incluido como cortesía</strong>
+                            <p> La cantidad asegurada aparecerá en el documento, pero no generará ningún cargo adicional. </p>
                         </div>
-                    </Campo>
-
-                    <div className="cotizacion-modal__calculated">
-                        <span>Importe del seguro</span>
-                        <strong>{moneda(calculos.seguroCalculado)}</strong>
-                    </div>
-                </div>
-            )}
-
-            {form.seguro_tipo === "incluir_sin_costo" && (
-                <div className="cotizacion-modal__insurance-note">
-                    <strong>Seguro incluido como cortesía</strong>
-                    <p> Se mencionará en el documento sin mostrar porcentaje ni agregar un importe al total. </p>
+                    )}
                 </div>
             )}
 
@@ -170,7 +174,7 @@ export default function PasoPrecios({ form, cambiar, calculos, moneda, }) {
                     <span>MXN</span>
                 </div>
                 <small className="cotizacion-modal__helper">
-                    Tarifa por cada m³ excedente del volumen contratado, 
+                    Tarifa por cada m³ excedente del volumen contratado,
                     se cobrará únicamente si existe excedente y no forma parte del total de la cotización.
                 </small>
             </Campo>

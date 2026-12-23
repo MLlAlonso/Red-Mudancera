@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Modules\Empresa\Controllers;
-
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Modules\Empresa\Services\EmpresaConfiguracionDocumentosService;
@@ -36,10 +35,20 @@ class EmpresaConfiguracionDocumentosController extends Controller
         $empresa = $request->user();
 
         $datos = $request->validate([
-            'nombre_comercial' => ['required', 'string', 'max:150'],
+            'nombre_comercial' => ['sometimes', 'nullable', 'string', 'max:150'],
             'seguro_porcentaje' => ['required', 'numeric', 'min:0', 'max:100'],
             'pie_pagina' => ['nullable', 'string', 'max:2000'],
+            'logo_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
         ]);
+
+        if (!empty($datos['logo_url'])) {
+            $host = parse_url($datos['logo_url'], PHP_URL_HOST);
+            $path = parse_url($datos['logo_url'], PHP_URL_PATH);
+
+            if ($host !== 'res.cloudinary.com' || !str_contains($path ?? '', '/dt3jhwxfw/image/upload/')) {
+                return response()->json(['message' => 'La URL del logo no es válida.',], 422);
+            }
+        }
 
         $configuracion = $this->configuracionService->actualizar($empresa, $datos);
 
@@ -47,6 +56,11 @@ class EmpresaConfiguracionDocumentosController extends Controller
             'success' => true,
             'message' => 'La configuración de documentos se actualizó correctamente.',
             'configuracion' => $configuracion,
+            'empresa' => [
+                'empresa' => $empresa->empresa,
+                'nombre_comercial' => $configuracion['nombre_comercial'],
+                'logo_url' => $empresa->fresh()->logo_url,
+            ],
         ]);
     }
 

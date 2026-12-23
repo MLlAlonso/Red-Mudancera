@@ -223,19 +223,19 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                 return false;
             }
 
-            if (form.precio_adicional_m3 !== "" &&
-                (!Number.isFinite(Number(form.precio_adicional_m3)) || Number(form.precio_adicional_m3) < 0)
-            ) {
+            if (form.precio_adicional_m3 !== "" && (!Number.isFinite(Number(form.precio_adicional_m3)) || Number(form.precio_adicional_m3) < 0)) {
                 setError("Ingresa un costo adicional por m³ válido.");
                 return false;
             }
 
-            if (form.seguro_tipo === "cobrar") {
-                if (form.seguro_valor_declarado === "" || Number(form.seguro_valor_declarado) <= 0) {
-                    setError("Ingresa un valor declarado mayor a cero.");
+            if (["cobrar", "incluir_sin_costo"].includes(form.seguro_tipo)) {
+                if (form.seguro_valor_declarado === "" || !Number.isFinite(Number(form.seguro_valor_declarado)) || Number(form.seguro_valor_declarado) <= 0) {
+                    setError("Ingresa una cantidad asegurada mayor a cero.");
                     return false;
                 }
+            }
 
+            if (form.seguro_tipo === "cobrar") {
                 if (form.seguro_porcentaje === "" || Number(form.seguro_porcentaje) < 0 || Number(form.seguro_porcentaje) > 100) {
                     setError("Ingresa un porcentaje de seguro válido entre 0 y 100.");
                     return false;
@@ -283,7 +283,7 @@ export default function GenerarCotizacionModal({ solicitudId, onClose, onSuccess
                 pisos_destino: form.pisos_destino === "" || form.pisos_destino == null ? null : String(form.pisos_destino),
                 precio_mudanza: Number(form.precio_mudanza),
                 distancia: form.distancia === "" ? null : Number(form.distancia),
-                seguro_valor_declarado: form.seguro_tipo === "cobrar" ? Number(form.seguro_valor_declarado) : null,
+                seguro_valor_declarado: ["cobrar", "incluir_sin_costo"].includes(form.seguro_tipo) ? Number(form.seguro_valor_declarado) : null,
                 seguro_porcentaje: form.seguro_tipo === "cobrar" ? Number(form.seguro_porcentaje) : null,
 
                 maniobras: form.maniobras.map((item) => ({

@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
 
     @php
-        $nombreEmpresa = $empresa['nombre_comercial'] ?? $empresa['nombre'] ?? 'Empresa de mudanzas';
+        $nombreComercial = trim((string) ($empresa['nombre_comercial'] ?? ''));
+        $nombreRegistrado = trim((string) ($empresa['nombre_legal'] ?? $empresa['nombre'] ?? ''));
+        $nombreEmpresa = $nombreComercial !== '' ? $nombreComercial : ($nombreRegistrado !== '' ? $nombreRegistrado : 'Empresa de mudanzas');
         $telefonoEmpresa = $empresa['telefono'] ?? '';
         $emailEmpresa = $empresa['email'] ?? '';
         $piePersonalizado = $empresa['pie_pagina'] ?? '';
@@ -48,7 +50,9 @@
         }
 
         .header {
-            background: {{ $colorPrimary }}  ;
+            background:
+                {{ $colorPrimary }}
+            ;
             color: #fff;
             padding: 10px;
         }
@@ -255,11 +259,7 @@
                 <td width="50%">
                     <span class="label">Tipo de pago</span>
                     <span class="value">
-                        {{ [
-                            'anticipo' => 'Anticipo',
-                            'pago_parcial' => 'Pago parcial',
-                            'liquidacion' => 'Liquidación'
-                        ][$recibo->tipo_pago] }}
+                        {{ ['anticipo' => 'Anticipo', 'pago_parcial' => 'Pago parcial', 'liquidacion' => 'Liquidación'][$recibo->tipo_pago] }}
                     </span>
                 </td>
 
@@ -267,13 +267,13 @@
                     <span class="label">Forma de pago</span>
                     <span class="value">
                         {{ [
-                            'efectivo' => 'Efectivo',
-                            'transferencia' => 'Transferencia',
-                            'deposito' => 'Depósito',
-                            'retiro_sin_tarjeta' => 'Retiro sin tarjeta',
-                            'tarjeta' => 'Tarjeta',
-                            'cheque' => 'Cheque'
-                        ][$recibo->forma_pago] }}
+    'efectivo' => 'Efectivo',
+    'transferencia' => 'Transferencia',
+    'deposito' => 'Depósito',
+    'retiro_sin_tarjeta' => 'Retiro sin tarjeta',
+    'tarjeta' => 'Tarjeta',
+    'cheque' => 'Cheque'
+][$recibo->forma_pago] }}
                     </span>
                 </td>
             </tr>
@@ -358,7 +358,6 @@
         <br>
         Documento generado mediante Mudanza Fácil.
     </div>
-
 </body>
 
 </html>

@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Modules\SolicitudMudanza\Services;
-
 use App\Modules\Empresa\Models\Empresa;
 use App\Modules\Empresa\Services\EmpresaConfiguracionDocumentosService;
 use App\Modules\SolicitudMudanza\Models\SolicitudMudanza;
@@ -82,9 +81,9 @@ class CotizacionService
 
         $totalManiobras = round(collect($maniobras)->sum('precio'), 2);
         $tipoSeguro = $data['seguro_tipo'];
-        $valorDeclarado = $tipoSeguro === 'cobrar' ? round((float) $data['seguro_valor_declarado'], 2) : 0;
-        $porcentajeSeguro = $tipoSeguro === 'cobrar' ? (float) $data['seguro_porcentaje'] : 0;
-        $importeSeguroCalculado = round($valorDeclarado * ($porcentajeSeguro / 100),  2);
+        $valorDeclarado = in_array($tipoSeguro,  ['cobrar', 'incluir_sin_costo'], true) ? round((float) ($data['seguro_valor_declarado'] ?? 0), 2) : 0;
+        $porcentajeSeguro = $tipoSeguro === 'cobrar'  ? (float) $data['seguro_porcentaje'] : 0;
+        $importeSeguroCalculado = $tipoSeguro === 'cobrar' ? round($valorDeclarado * ($porcentajeSeguro / 100), 2) : 0;
         $seguroCobrado = $tipoSeguro === 'cobrar' ? $importeSeguroCalculado : 0;
         $subtotal = round($precioMudanza + $seguroCobrado + $totalManiobras, 2);
         $aplicarIva = (bool) $data['aplicar_iva'];

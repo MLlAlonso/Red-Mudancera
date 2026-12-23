@@ -44,7 +44,6 @@ class ReciboService
             ],
 
             'configuracion_documentos' => [
-                'clausulas' => $configuracion['clausulas'],
                 'seguro_porcentaje' => $configuracion['seguro_porcentaje'],
                 'pie_pagina' => $configuracion['pie_pagina'],
             ],
@@ -97,7 +96,7 @@ class ReciboService
                 'observaciones' => $data['observaciones'] ?? null,
                 'firma_empresa_path' => $firmaPath,
                 'firma_cliente_path' => $firmaClientePath,
-                
+
                 'empresa_snapshot' => [
                     'nombre' => $configuracion['nombre_comercial'],
                     'nombre_comercial' => $configuracion['nombre_comercial'],
@@ -108,7 +107,6 @@ class ReciboService
                     'telefono' => $empresa->tel,
                     'email' => $empresa->email,
                     'logo' => $empresa->logo_url,
-                    'clausulas' => $configuracion['clausulas'],
                     'seguro_porcentaje' => $configuracion['seguro_porcentaje'],
                     'pie_pagina' => $configuracion['pie_pagina'],
                 ],

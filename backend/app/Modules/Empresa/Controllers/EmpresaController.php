@@ -17,32 +17,23 @@ use App\Modules\Empresa\Services\EmpresaImagenService;
 
 class EmpresaController extends Controller
 {
-    /**
-     * Obtener perfil de la empresa autenticada
-     */
     public function me(Request $request)
     {
         $empresa = $request->user()->load('imagenes');
         if (! $empresa) {
             return response()->json(['message' => 'No autenticado'], 401);
         }
-        // Asegurar logo_url
+
         $empresa->append('logo_url');
         return response()->json($empresa);
     }
 
-    /**
-     * Actualizar datos de la empresa
-     */
-    public function update( EmpresaUpdateRequest $request, EmpresaImagenService $imagenService) {
+    public function update(EmpresaUpdateRequest $request, EmpresaImagenService $imagenService)
+    {
         $empresa = $request->user();
         $data = $request->validated();
         $imagenes = $request->input('imagenes', []);
         $eliminar = $request->input('eliminar_imagenes', []);
-
-        // =========================
-        // LOGO
-        // =========================
 
         if ($request->hasFile('logo')) {
             $cloudinary = new CloudinaryService();
@@ -78,10 +69,6 @@ class EmpresaController extends Controller
             $imagenService->guardarDesdeFrontend($empresa, $imagenes);
         }
 
-        // =========================
-        // PASSWORD
-        // =========================
-
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         } else {
@@ -97,9 +84,6 @@ class EmpresaController extends Controller
         ]);
     }
 
-    /**
-     * Eliminar empresa
-     */
     public function destroy(Request $request)
     {
         $empresa = $request->user();
@@ -108,32 +92,20 @@ class EmpresaController extends Controller
         );
         $empresa->tokens()->delete();
         $empresa->delete();
-        return response()->json([
-            'message' => 'La empresa ha sido eliminada permanentemente.'
-        ]);
+        return response()->json(['message' => 'La empresa ha sido eliminada permanentemente.']);
     }
 
-    /**
-     * Listar usuarios de la empresa
-     */
     public function usuariosEmpresa(Request $request)
     {
         $empresa = $request->user();
-        $usuarios = Usuario::where('empresa_id', $empresa->id)
-            ->orderBy('created_at', 'DESC')
-            ->get();
+        $usuarios = Usuario::where('empresa_id', $empresa->id)->orderBy('created_at', 'DESC')->get();
         return response()->json(['usuarios' => $usuarios]);
     }
 
-    /**
-     * Eliminar usuario de la empresa
-     */
     public function eliminarUsuario($id, Request $request)
     {
         $empresa = $request->user();
-        $usuario = Usuario::where('id', $id)
-            ->where('empresa_id', $empresa->id)
-            ->first();
+        $usuario = Usuario::where('id', $id)->where('empresa_id', $empresa->id)->first();
 
         if (! $usuario) {
             return response()->json(['message' => 'Usuario no encontrado'], 404);
@@ -145,9 +117,6 @@ class EmpresaController extends Controller
         return response()->json(['message' => 'Usuario eliminado correctamente']);
     }
 
-    /**
-     * Pausar usuario
-     */
     public function pausarUsuario($id, Request $request)
     {
         $empresa = $request->user();
@@ -163,10 +132,6 @@ class EmpresaController extends Controller
         $usuario->save();
         return response()->json(['message' => 'Usuario pausado correctamente']);
     }
-
-    /**
-     * Reanudar usuario
-     */
     public function reanudarUsuario($id, Request $request)
     {
         $empresa = $request->user();
@@ -188,10 +153,7 @@ class EmpresaController extends Controller
         $empresa = Auth::user();
         $month = request('month');
         $year = request('year');
-
-        $leadsQuery = LeadCompra::with('solicitud')
-            ->where('empresa_id', $empresa->id)
-            ->where('oculto', false);
+        $leadsQuery = LeadCompra::with('solicitud')->where('empresa_id', $empresa->id)->where('oculto', false);
 
         if ($month) {
             $leadsQuery->whereMonth('lead_compras.created_at', $month);
@@ -224,23 +186,15 @@ class EmpresaController extends Controller
                 ];
             });
 
-        return response()->json([
-            'data' => $leads
-        ]);
+        return response()->json(['data' => $leads]);
     }
 
     public function referidosStats()
     {
         $empresa = auth()->user();
         $inicioMes = now()->startOfMonth();
-
-        $referidosMes = \App\Modules\SolicitudMudanza\Models\SolicitudMudanza::where('referido_por_empresa_id', $empresa->id)
-            ->where('created_at', '>=', $inicioMes)
-            ->count();
-
-        $creditosMes = \App\Modules\SolicitudMudanza\Models\SolicitudMudanza::where('referido_por_empresa_id', $empresa->id)
-            ->where('created_at', '>=', $inicioMes)
-            ->sum('compras_count');
+        $referidosMes = \App\Modules\SolicitudMudanza\Models\SolicitudMudanza::where('referido_por_empresa_id', $empresa->id)->where('created_at', '>=', $inicioMes)->count();
+        $creditosMes = \App\Modules\SolicitudMudanza\Models\SolicitudMudanza::where('referido_por_empresa_id', $empresa->id)->where('created_at', '>=', $inicioMes)->sum('compras_count');
 
         return response()->json([
             'referidos_mes' => $referidosMes,
